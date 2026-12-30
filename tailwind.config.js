@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+const palette = require("./src/theme/palette.json");
+
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
   presets: [require("nativewind/preset")],
@@ -6,16 +8,31 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        canvas: "#f6f5f0",
-        "canvas-dark": "#11130f",
-        surface: "#ffffff",
-        "surface-dark": "#1b1e19",
-        ink: "#20231f",
-        "ink-dark": "#f4f4ec",
-        muted: "#72786e",
-        "muted-dark": "#a7ad9e",
-        accent: "#c5e86c",
-        "accent-dark": "#d2f28b",
+        canvas: palette.light.canvas,
+        "canvas-dark": palette.dark.canvas,
+        surface: palette.light.surface,
+        "surface-dark": palette.dark.surface,
+        elevated: palette.light.elevated,
+        "elevated-dark": palette.dark.elevated,
+        ink: palette.light.text,
+        "ink-dark": palette.dark.text,
+        secondary: palette.light.secondary,
+        "secondary-dark": palette.dark.secondary,
+        muted: palette.light.muted,
+        "muted-dark": palette.dark.muted,
+        accent: palette.light.accent,
+        "accent-dark": palette.dark.accent,
+        "accent-soft": palette.light.accentSoft,
+        "accent-soft-dark": palette.dark.accentSoft,
+        "accent-contrast": palette.light.accentContrast,
+        "accent-contrast-dark": palette.dark.accentContrast,
+        border: palette.light.border,
+        "border-dark": palette.dark.border,
+      },
+      fontFamily: {
+        sans: ["Bai Jamjuree", "sans-serif"],
+        display: ["Bai Jamjuree", "sans-serif"],
+        mono: ["monospace"],
       },
     },
   },

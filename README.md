@@ -1,6 +1,6 @@
 # Sonora
 
-Sonora is an Expo music-player app built with Expo Router and NativeWind. NativeWind lets you style React Native components with Tailwind-style `className` utilities; the app still uses native `View`, `Text`, and other React Native components rather than browser HTML.
+Sonora is an Expo music player based on the separate Sonora prototype. It uses Expo Router for navigation and NativeWind for Tailwind-style classes on React Native components.
 
 ## Get started
 
@@ -9,27 +9,31 @@ pnpm install
 pnpm start
 ```
 
-## Project layout
+## App structure
 
-- `src/app/` — Expo Router screens and navigation layouts. Files here become routes.
-- `src/components/` — reusable UI shared by more than one screen.
-- `src/features/` — music-specific areas such as library, playlists, or playback as they are added.
-- `assets/` — images, icons, and other bundled assets.
-- `global.css` — NativeWind's Tailwind entry point.
-- `tailwind.config.js` — shared color tokens and the files Tailwind scans for class names.
+- `src/app/` — Expo Router routes and layouts.
+- `src/app/(tabs)/` — the Home, Explore, Library, and Profile tab routes, each with its own stack.
+- `src/components/navigation/` — shared tab-stack header and mini-player accessory.
+- `src/components/ui/` — shared placeholder screen used until feature UI is implemented.
+- `src/constants/` — shared app-wide configuration, including tab metadata.
+- `src/theme/palette.json` — the prototype's light and dark colors.
+- `src/features/` — add feature-specific code here as the player is built.
+- `assets/` — bundled app images and assets.
 
-Keep route screens in `src/app/`; put feature logic and reusable UI outside it so Expo Router does not mistake helper files for screens.
+Secondary routes are already scaffolded for onboarding, search, now playing, queue, lyrics, visuals, Sonic Lab, settings, and album/artist/playlist details. These screens are navigation-ready placeholders; they do not implement playback or library behavior yet.
 
-## Styling
+The navigation and header use Ionicons from `@expo/vector-icons`, so the same icon family is available across iOS, Android, and web.
 
-Use `className` on React Native components for layout and common styles:
+## Styling and fonts
+
+Use `className` on React Native components for common layout and typography, for example:
 
 ```tsx
 <View className="gap-4 rounded-2xl bg-surface p-4 dark:bg-surface-dark">
-  <Text className="text-lg font-semibold text-ink dark:text-ink-dark">
+  <Text className="font-display text-lg text-ink dark:text-ink-dark">
     Hello, Sonora
   </Text>
 </View>
 ```
 
-Add or adjust shared colors in `tailwind.config.js` instead of repeating color values across screens. System light/dark appearance is supported with Tailwind's `dark:` variants.
+Shared colors live in `src/theme/palette.json` and are exposed as Tailwind colors in `tailwind.config.js`. Bai Jamjuree is loaded before the app hides its splash screen; the font family is available to Tailwind's `font-sans` and `font-display` utilities.

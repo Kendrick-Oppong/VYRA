@@ -1,10 +1,7 @@
 import { Link } from "expo-router";
-import { NativeTabs } from "expo-router/native-tabs";
 import { Pressable, Text, View } from "react-native";
 
 export function MiniPlayerAccessory() {
-  const placement = NativeTabs.BottomAccessory.usePlacement();
-
   return (
     <Link href="/now-playing" asChild>
       <Pressable
@@ -28,16 +25,12 @@ export function MiniPlayerAccessory() {
             className="font-sans text-xs text-muted dark:text-muted-dark"
             numberOfLines={1}
           >
-            {placement === "inline"
-              ? "Open Now Playing"
-              : "Nothing playing yet"}
+            Nothing playing yet
           </Text>
         </View>
-        {placement !== "inline" && (
-          <Text className="font-medium text-sm text-accent dark:text-accent-dark">
-            Open
-          </Text>
-        )}
+        <Text className="font-medium text-sm text-accent dark:text-accent-dark">
+          Open
+        </Text>
       </Pressable>
     </Link>
   );

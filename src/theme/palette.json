@@ -2,6 +2,7 @@
   "light": {
     "canvas": "#F4F3F0",
     "surface": "#FFFFFF",
+    "glassSurface": "rgba(244, 243, 240, 0.92)",
     "elevated": "#EAE8E3",
     "text": "#111114",
     "secondary": "#4D4D57",
@@ -14,6 +15,7 @@
   "dark": {
     "canvas": "#08080B",
     "surface": "#111116",
+    "glassSurface": "rgba(12, 12, 17, 0.92)",
     "elevated": "#191920",
     "text": "#F6F5F2",
     "secondary": "#A6A5AE",

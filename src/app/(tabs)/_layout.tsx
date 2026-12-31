@@ -12,8 +12,8 @@ export default function TabsLayout() {
   const isDark = colorScheme === "dark";
   const theme = isDark ? palette.dark : palette.light;
 
-  // iOS picks the idle color itself so it stays legible on Liquid Glass.
-  const idleColor = Platform.OS === "ios" ? undefined : theme.muted;
+  // Let iOS choose a legible idle tint on Liquid Glass; tune other platforms.
+  const idleColor = Platform.OS === "ios" ? undefined : theme.secondary;
 
   return (
     <NativeTabs
@@ -27,13 +27,13 @@ export default function TabsLayout() {
         default: {
           color: idleColor,
           fontFamily: "Bai Jamjuree",
-          fontSize: 11,
+          fontSize: 10,
           fontWeight: "500",
         },
         selected: {
           color: theme.accent,
           fontFamily: "Bai Jamjuree",
-          fontSize: 11,
+          fontSize: 10,
           fontWeight: "700",
         },
       }}

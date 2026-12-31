@@ -1,10 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Text, View } from "react-native";
+import { ONBOARDING_EQ_BANDS } from "@/constants/onboarding";
 import palette from "@/theme/palette.json";
 
 type Theme = typeof palette.dark;
-
-const EQ_BANDS = [38, 56, 44, 76, 61, 86, 52, 70, 48, 64];
 
 export function SonicLabStep({ theme }: { theme: Theme }) {
   return (
@@ -23,7 +22,7 @@ export function SonicLabStep({ theme }: { theme: Theme }) {
         </View>
 
         <View className="h-28 flex-row items-end justify-between gap-2 px-1">
-          {EQ_BANDS.map((height, index) => (
+          {ONBOARDING_EQ_BANDS.map((height, index) => (
             <View
               key={index}
               className="flex-1 rounded-t-full bg-accent dark:bg-accent-dark"

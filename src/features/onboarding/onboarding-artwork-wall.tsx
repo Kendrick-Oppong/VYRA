@@ -1,21 +1,10 @@
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import { Animated, Easing, View } from "react-native";
-
-export const ONBOARDING_COVERS = [
-  require("../../../assets/images/onboarding/amber-horizon.jpg"),
-  require("../../../assets/images/onboarding/bronze-echo.jpg"),
-  require("../../../assets/images/onboarding/crimson-stage.jpg"),
-  require("../../../assets/images/onboarding/harbor-midnight.jpg"),
-  require("../../../assets/images/onboarding/obsidian-vinyl.jpg"),
-  require("../../../assets/images/onboarding/prism-studies.jpg"),
-  require("../../../assets/images/onboarding/rain-glasshouse.jpg"),
-  require("../../../assets/images/onboarding/solstice-mist.jpg"),
-  require("../../../assets/images/onboarding/travertine-chambers.jpg"),
-  require("../../../assets/images/onboarding/velvet-dusk.jpg"),
-];
-
-const GAP = 12;
+import {
+  ONBOARDING_ARTWORK_GAP as GAP,
+  ONBOARDING_COVERS,
+} from "@/constants/onboarding";
 
 function CoverColumn({
   index,

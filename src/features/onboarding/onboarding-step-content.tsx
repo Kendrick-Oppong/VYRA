@@ -1,19 +1,19 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { Text, View } from "react-native";
+import { ONBOARDING_COVERS, type OnboardingStep } from "@/constants/onboarding";
 import palette from "@/theme/palette.json";
 import LibraryAccessPanel from "../library/library-access-panel";
-import { ONBOARDING_COVERS } from "./onboarding-artwork-wall";
 import { SonicLabStep } from "./sonic-lab-step";
-import type { OnboardingStep } from "./onboarding-types";
 
 type Theme = typeof palette.dark;
+type OnboardingContentStep = Exclude<OnboardingStep, "ready">;
 
 export function OnboardingStepContent({
   step,
   theme,
 }: {
-  step: OnboardingStep;
+  step: OnboardingContentStep;
   theme: Theme;
 }) {
   if (step === "welcome") {

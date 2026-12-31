@@ -61,12 +61,14 @@ export default function OnboardingScreen() {
 
   const isWelcome = step === "welcome";
   const previousStep =
-    step === "sonicLab"
-      ? "lyrics"
-      : step === "lyrics"
-        ? "playback"
-        : "welcome";
-  const isLastStep = step === "sonicLab";
+    step === "library"
+      ? "sonicLab"
+      : step === "sonicLab"
+        ? "lyrics"
+        : step === "lyrics"
+          ? "playback"
+          : "welcome";
+  const isLastStep = step === "library";
 
   return (
     <View className="flex-1 bg-canvas dark:bg-canvas-dark">
@@ -162,7 +164,7 @@ export default function OnboardingScreen() {
 
           <View className="gap-4">
             <View className="flex-row justify-center gap-2">
-              {(["welcome", "playback", "lyrics", "sonicLab"] as const).map((item) => (
+              {(["welcome", "playback", "lyrics", "sonicLab", "library"] as const).map((item) => (
                 <View
                   key={item}
                   className={`h-1.5 rounded-full ${item === step ? "w-7 bg-accent dark:bg-accent-dark" : "w-1.5 bg-border dark:bg-border-dark"}`}
@@ -180,7 +182,9 @@ export default function OnboardingScreen() {
                         ? "playback"
                         : step === "playback"
                           ? "lyrics"
-                          : "sonicLab",
+                          : step === "lyrics"
+                            ? "sonicLab"
+                            : "library",
                     )
               }
             >

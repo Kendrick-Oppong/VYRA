@@ -15,10 +15,10 @@ Warm amber light, artwork-driven color, and a glass player that stays out of you
 
 </div>
 
-VYRA is a mobile music player built with Expo and React Native. It is the native rebuild of a working web prototype, keeping the prototype's design language — a warm paper-and-amber palette, Bai Jamjuree typography, artwork-derived ambient color, and a glass mini-player docked above the tab bar — while moving to real native navigation, animation, and playback.
+VYRA is a mobile music player built with Expo and React Native. It is the native rebuild of a working web prototype, keeping the prototype's design language — a warm paper-and-amber palette, Bai Jamjuree typography, artwork-derived ambient color, and a glass mini-player docked above the tab bar — while moving to native navigation, animation, and platform-specific music access.
 
 > [!NOTE]
-> **Project status: scaffold.** Navigation, theming, and the custom tab bar + mini-player shell are implemented. Screens are navigation-ready placeholders; audio playback, library import, and lyrics are not wired up yet. The feature set below describes the prototype experience VYRA is being built toward.
+> **Project status: foundation.** Navigation, theming, and the custom tab bar + mini-player shell are implemented. Android scans device audio after audio access is granted; iOS imports user-selected files into app-private storage. Audio playback and lyrics are not wired up yet. The feature set below describes the prototype experience VYRA is being built toward.
 
 ## The experience
 
@@ -40,27 +40,29 @@ The bundled catalog uses Kevin MacLeod recordings licensed [CC BY 4.0](https://c
 
 - [Node.js](https://nodejs.org) (LTS)
 - [pnpm](https://pnpm.io)
-- [Expo Go](https://expo.dev/go) on your device, or an iOS simulator / Android emulator
+- Android Studio with the Android SDK, plus an Android emulator or connected device
 
-### Install and run
+### Build and run on Android
 
 ```bash
 pnpm install
-pnpm start
+npx @expo/agent-cli dev --android --dev-client --local
 ```
 
-Then press `a` for Android, `i` for iOS, or `w` for web — or scan the QR code with Expo Go.
+The first run generates the native Android project, builds and installs a development client, then starts the app. This is a development build, not a store release. Keep using it for Android audio-library testing; Expo Go does not provide full access to Android media.
 
 | Command | Description |
 | --- | --- |
-| `pnpm start` | Start the Expo dev server |
-| `pnpm android` | Start and open on Android |
-| `pnpm ios` | Start and open on iOS |
-| `pnpm web` | Start and open in the browser |
+| `npx @expo/agent-cli dev --android --dev-client --local` | Build/install the Android development client and start the app |
+| `pnpm start` | Start the development server for an already-installed client |
+| `pnpm android` | Start the server and open the Android app |
 | `pnpm lint` | Run ESLint (expo config) |
 
 > [!TIP]
 > This repo is developed alongside the [`@expo/agent-cli`](https://www.npmjs.com/package/@expo/agent-cli) toolchain. If you use it, `npx @expo/agent-cli typecheck`, `lint`, and `smoke` are the verification gates before calling a change done.
+
+> [!IMPORTANT]
+> Android audio access is declared in the native app manifest. After changing the permission configuration, rebuild and reinstall the Android app; restarting the development server does not update an installed app's manifest.
 
 ## Project structure
 
@@ -84,6 +86,9 @@ src/
 │   ├── navigation/             # Tab bar, mini-player accessory, tab stack header
 │   └── ui/                     # Shared screen primitives
 ├── constants/                  # Tab metadata and app-wide configuration
+├── features/
+│   ├── library/                # Platform-aware local audio access
+│   └── onboarding/             # First-run flow and step content
 └── theme/                      # palette.json + color-scheme hook
 assets/                         # Icons, splash, album artwork
 ```
@@ -106,7 +111,7 @@ Style with NativeWind `className` on React Native components:
 </View>
 ```
 
-Motion uses Reanimated 4 (spring tab transitions, zoom-in active icons); icons are Ionicons via `@expo/vector-icons` so one family covers iOS, Android, and web.
+Motion uses Reanimated 4 (spring tab transitions, zoom-in active icons); icons are Ionicons via `@expo/vector-icons` so one family covers iOS and Android.
 
 ## Roadmap
 

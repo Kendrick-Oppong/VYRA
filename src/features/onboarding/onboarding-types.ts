@@ -1,1 +1,6 @@
-export type OnboardingStep = "welcome" | "playback" | "lyrics" | "sonicLab";
+export type OnboardingStep =
+  | "welcome"
+  | "playback"
+  | "lyrics"
+  | "sonicLab"
+  | "library";

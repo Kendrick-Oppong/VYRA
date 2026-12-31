@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { Text, View } from "react-native";
 import palette from "@/theme/palette.json";
+import LibraryAccessPanel from "../library/library-access-panel";
 import { ONBOARDING_COVERS } from "./onboarding-artwork-wall";
 import { SonicLabStep } from "./sonic-lab-step";
 import type { OnboardingStep } from "./onboarding-types";
@@ -68,6 +69,10 @@ export function OnboardingStepContent({
 
   if (step === "sonicLab") {
     return <SonicLabStep theme={theme} />;
+  }
+
+  if (step === "library") {
+    return <LibraryAccessPanel mode="onboarding" />;
   }
 
   return (

@@ -12,8 +12,8 @@ import {
   DefaultTheme,
   ThemeProvider,
 } from "expo-router/react-navigation";
-import { colorScheme as nativeWindColorScheme } from "nativewind";
 import { useEffect } from "react";
+import { AppLaunchScreen } from "@/components/app-launch-screen";
 import palette from "@/theme/palette.json";
 import { useAppColorScheme } from "@/theme/use-app-color-scheme";
 
@@ -47,23 +47,15 @@ export default function RootLayout() {
   ]);
 
   useEffect(() => {
-    if (fontsLoaded || fontError) {
-      void SplashScreen.hideAsync();
-    }
-  }, [fontError, fontsLoaded]);
-
-  useEffect(() => {
-    if (process.env.EXPO_OS === "web") {
-      nativeWindColorScheme.set(colorScheme === "dark" ? "dark" : "light");
-    }
-  }, [colorScheme]);
+    SplashScreen.hide();
+  }, []);
 
   if (fontError) {
     throw fontError;
   }
 
   if (!fontsLoaded) {
-    return null;
+    return <AppLaunchScreen />;
   }
 
   return (

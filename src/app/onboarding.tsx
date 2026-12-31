@@ -1,77 +1,202 @@
 import { Image } from "expo-image";
 import { router, Stack } from "expo-router";
-import { Pressable, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useEffect, useState } from "react";
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  Pressable,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-const COVER_COLUMNS = [
-  [
-    { image: require("../../assets/images/onboarding/amber-horizon.jpg"), label: "Amber Horizon" },
-    { image: require("../../assets/images/onboarding/crimson-stage.jpg"), label: "Crimson Stage" },
-  ],
-  [
-    { image: require("../../assets/images/onboarding/harbor-midnight.jpg"), label: "Harbor After Midnight" },
-    { image: require("../../assets/images/onboarding/prism-studies.jpg"), label: "Prism Studies" },
-  ],
-  [
-    { image: require("../../assets/images/onboarding/rain-glasshouse.jpg"), label: "Rain on the Glasshouse" },
-    { image: require("../../assets/images/onboarding/travertine-chambers.jpg"), label: "Travertine Chambers" },
-  ],
+const COVERS = [
+  require("../../assets/images/onboarding/amber-horizon.jpg"),
+  require("../../assets/images/onboarding/crimson-stage.jpg"),
+  require("../../assets/images/onboarding/harbor-midnight.jpg"),
+  require("../../assets/images/onboarding/prism-studies.jpg"),
+  require("../../assets/images/onboarding/rain-glasshouse.jpg"),
+  require("../../assets/images/onboarding/travertine-chambers.jpg"),
 ];
 
-export default function OnboardingScreen() {
+const GAP = 12;
+const FADE_STEPS = 16;
+
+function CoverColumn({
+  index,
+  size,
+  animate,
+}: {
+  index: number;
+  size: number;
+  animate: boolean;
+}) {
+  const [progress] = useState(() => new Animated.Value(0));
+  const loopHeight = COVERS.length * (size + GAP);
+  const covers = [...COVERS.slice(index * 2), ...COVERS.slice(0, index * 2)];
+  const reverse = index === 1;
+
+  useEffect(() => {
+    if (!animate) return;
+    const loop = Animated.loop(
+      Animated.timing(progress, {
+        toValue: 1,
+        duration: 60000 + index * 8000,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [animate, index, progress]);
+
   return (
-    <SafeAreaView className="flex-1 bg-canvas dark:bg-canvas-dark">
+    <Animated.View
+      style={{
+        width: size,
+        gap: GAP,
+        transform: [
+          {
+            translateY: progress.interpolate({
+              inputRange: [0, 1],
+              outputRange: reverse ? [-loopHeight, 0] : [0, -loopHeight],
+            }),
+          },
+        ],
+      }}
+    >
+      {[...covers, ...covers].map((source, i) => (
+        <Image
+          key={i}
+          source={source}
+          contentFit="cover"
+          transition={350}
+          style={{ width: size, height: size, borderRadius: 20 }}
+        />
+      ))}
+    </Animated.View>
+  );
+}
+
+export default function OnboardingScreen() {
+  const { width } = useWindowDimensions();
+  const { top, bottom } = useSafeAreaInsets();
+  const [animate, setAnimate] = useState(false);
+  const [entrance] = useState(() => new Animated.Value(0));
+  const size = (width * 1.25 - GAP * 2) / 3;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    AccessibilityInfo.isReduceMotionEnabled().then((reduceMotion) => {
+      if (cancelled) return;
+      if (reduceMotion) {
+        entrance.setValue(1);
+        return;
+      }
+      setAnimate(true);
+      Animated.timing(entrance, {
+        toValue: 1,
+        duration: 900,
+        delay: 200,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start();
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [entrance]);
+
+  return (
+    <View className="flex-1 bg-canvas dark:bg-canvas-dark">
       <Stack.Screen options={{ headerShown: false }} />
-      <View className="flex-1 justify-between px-6 pb-3 pt-2">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-2.5">
-            <View className="h-9 w-9 items-center justify-center rounded-xl bg-accent-soft dark:bg-accent-soft-dark">
-              <Text className="font-display text-lg font-bold text-accent dark:text-accent-dark">
-                S
-              </Text>
-            </View>
-            <Text className="font-display text-sm font-bold tracking-[0.2em] text-ink dark:text-ink-dark">
-              SONORA
-            </Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            className="min-h-11 justify-center px-2"
-            onPress={() => router.replace("/(tabs)/home")}
-          >
-              <Text className="font-sans text-sm font-medium text-muted dark:text-muted-dark">
-                Skip
-              </Text>
-          </Pressable>
+
+      <View className="flex-1 overflow-hidden">
+        <View
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel="A moving wall of album artwork"
+          style={{
+            flexDirection: "row",
+            gap: GAP,
+            width: width * 1.25,
+            marginLeft: -width * 0.125,
+            marginTop: -40,
+            transform: [{ rotate: "-8deg" }],
+          }}
+        >
+          {[0, 1, 2].map((index) => (
+            <CoverColumn
+              key={index}
+              index={index}
+              size={size}
+              animate={animate}
+            />
+          ))}
         </View>
 
-        <View className="gap-7 py-6">
-          <View className="flex-row gap-2.5">
-            {COVER_COLUMNS.map((column, columnIndex) => (
-              <View
-                key={columnIndex}
-                className="flex-1 gap-2.5"
-                style={{ marginTop: columnIndex === 1 ? 16 : 0 }}
-              >
-                {column.map((cover) => (
-                  <Image
-                    key={cover.label}
-                    source={cover.image}
-                    contentFit="cover"
-                    transition={350}
-                    accessibilityLabel={cover.label}
-                    style={{ aspectRatio: 1, width: "100%", borderRadius: 18 }}
-                  />
-                ))}
-              </View>
-            ))}
-          </View>
+        <View pointerEvents="none" className="absolute bottom-0 left-0 right-0">
+          {Array.from({ length: FADE_STEPS }, (_, i) => (
+            <View
+              key={i}
+              className="bg-canvas dark:bg-canvas-dark"
+              style={{ height: 10, opacity: (i / (FADE_STEPS - 1)) ** 1.6 }}
+            />
+          ))}
+        </View>
+      </View>
 
+      <View
+        className="absolute left-5 right-5 flex-row items-center justify-between"
+        style={{ top: top + 8 }}
+      >
+        <View className="min-h-11 flex-row items-center gap-2.5 rounded-full bg-canvas py-1 pl-1 pr-4 dark:bg-canvas-dark">
+          <View className="h-9 w-9 items-center justify-center rounded-full bg-accent-soft dark:bg-accent-soft-dark">
+            <Text className="font-display text-lg font-bold text-accent dark:text-accent-dark">
+              S
+            </Text>
+          </View>
+          <Text className="font-display text-sm font-bold tracking-[0.2em] text-ink dark:text-ink-dark">
+            SONORA
+          </Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          className="min-h-11 justify-center rounded-full bg-canvas px-4 active:opacity-70 dark:bg-canvas-dark"
+          onPress={() => router.replace("/(tabs)/home")}
+        >
+          <Text className="font-sans text-sm font-medium text-ink dark:text-ink-dark">
+            Skip
+          </Text>
+        </Pressable>
+      </View>
+
+      <Animated.View
+        style={{
+          opacity: entrance,
+          transform: [
+            {
+              translateY: entrance.interpolate({
+                inputRange: [0, 1],
+                outputRange: [24, 0],
+              }),
+            },
+          ],
+        }}
+      >
+        <View
+          className="gap-7 px-6 pt-2"
+          style={{ paddingBottom: Math.max(bottom, 16) }}
+        >
           <View className="gap-3">
             <Text className="font-display text-xs font-bold uppercase tracking-[0.2em] text-accent dark:text-accent-dark">
               A more personal listening space
             </Text>
-            <Text className="font-display text-[30px] font-bold leading-[40px] text-ink dark:text-ink-dark">
+            <Text className="font-display text-[38px] font-bold leading-[43px] text-ink dark:text-ink-dark">
               Music should look as good as it sounds.
             </Text>
             <Text className="font-sans text-base leading-6 text-secondary dark:text-secondary-dark">
@@ -79,23 +204,23 @@ export default function OnboardingScreen() {
               immersive playback, and thoughtful tools made for listening.
             </Text>
           </View>
-        </View>
 
-        <View className="gap-4">
-          <Pressable
-            accessibilityRole="button"
-            className="min-h-[58px] flex-row items-center justify-center rounded-2xl bg-accent px-5 active:opacity-80"
-            onPress={() => router.replace("/(tabs)/home")}
-          >
+          <View className="gap-4">
+            <Pressable
+              accessibilityRole="button"
+              className="min-h-[60px] items-center justify-center rounded-full bg-accent px-5 active:scale-[0.98] active:opacity-90 dark:bg-accent-dark"
+              onPress={() => router.replace("/(tabs)/home")}
+            >
               <Text className="font-display text-base font-bold text-accent-contrast dark:text-accent-contrast-dark">
                 Start listening
               </Text>
-          </Pressable>
-          <Text className="text-center font-sans text-xs text-muted dark:text-muted-dark">
-            A calm, local-first music experience.
-          </Text>
+            </Pressable>
+            <Text className="text-center font-sans text-xs text-muted dark:text-muted-dark">
+              A calm, local-first music experience.
+            </Text>
+          </View>
         </View>
-      </View>
-    </SafeAreaView>
+      </Animated.View>
+    </View>
   );
 }

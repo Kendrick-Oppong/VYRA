@@ -228,7 +228,7 @@ export default function OnboardingScreen() {
             <Text className="font-display text-xs font-bold uppercase tracking-[0.2em] text-accent dark:text-accent-dark">
               A more personal listening space
             </Text>
-            <Text className="font-display text-[25px] font-bold leading-[27px] text-ink dark:text-ink-dark">
+            <Text className="font-display text-[24px] font-bold leading-[27px] text-ink dark:text-ink-dark">
               Music should look as good as it sounds.
             </Text>
             <Text className="font-sans text-base leading-6 text-secondary dark:text-secondary-dark">

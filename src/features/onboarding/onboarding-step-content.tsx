@@ -31,6 +31,40 @@ export function OnboardingStepContent({
     );
   }
 
+  if (step === "lyrics") {
+    return (
+      <View className="gap-5">
+        <View className="gap-3 rounded-[26px] border border-border bg-surface p-5 dark:border-border-dark dark:bg-surface-dark">
+          <Text className="font-sans text-sm font-medium text-muted dark:text-muted-dark">
+            Warm clay holds the evening sun
+          </Text>
+          <Text className="font-display text-xl font-bold leading-7 text-accent dark:text-accent-dark">
+            Turning amber into something new
+          </Text>
+          <Text className="font-sans text-sm font-medium text-muted dark:text-muted-dark">
+            Stay until the horizon cools
+          </Text>
+          <View className="mt-1 border-t border-border pt-3 dark:border-border-dark">
+            <Text className="font-sans text-xs text-secondary dark:text-secondary-dark">
+              Synced lyrics · Plain text · Translation
+            </Text>
+          </View>
+        </View>
+        <View className="gap-3">
+          <Text className="font-display text-xs font-bold uppercase tracking-[0.2em] text-accent dark:text-accent-dark">
+            Lyrics that move with the music
+          </Text>
+          <Text className="font-display text-[24px] font-bold leading-[27px] text-ink dark:text-ink-dark">
+            Find the words, right on time.
+          </Text>
+          <Text className="font-sans text-base leading-6 text-secondary dark:text-secondary-dark">
+            Follow along, jump to a line, and keep lyrics close while you listen.
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View className="gap-5">
       <View className="gap-4 rounded-[26px] border border-border bg-surface p-4 dark:border-border-dark dark:bg-surface-dark">

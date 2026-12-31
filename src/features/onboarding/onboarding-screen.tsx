@@ -60,8 +60,13 @@ export default function OnboardingScreen() {
   }, [entrance, step]);
 
   const isWelcome = step === "welcome";
-  const previousStep = step === "lyrics" ? "playback" : "welcome";
-  const isLastStep = step === "lyrics";
+  const previousStep =
+    step === "sonicLab"
+      ? "lyrics"
+      : step === "lyrics"
+        ? "playback"
+        : "welcome";
+  const isLastStep = step === "sonicLab";
 
   return (
     <View className="flex-1 bg-canvas dark:bg-canvas-dark">
@@ -114,7 +119,7 @@ export default function OnboardingScreen() {
         {!isWelcome ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Back to ${previousStep}`}
+            accessibilityLabel="Back to previous step"
             className="min-h-11 flex-row items-center gap-1 rounded-full bg-canvas px-4 active:opacity-70 dark:bg-canvas-dark"
             onPress={() => setStep(previousStep)}
           >
@@ -157,7 +162,7 @@ export default function OnboardingScreen() {
 
           <View className="gap-4">
             <View className="flex-row justify-center gap-2">
-              {(["welcome", "playback", "lyrics"] as const).map((item) => (
+              {(["welcome", "playback", "lyrics", "sonicLab"] as const).map((item) => (
                 <View
                   key={item}
                   className={`h-1.5 rounded-full ${item === step ? "w-7 bg-accent dark:bg-accent-dark" : "w-1.5 bg-border dark:bg-border-dark"}`}
@@ -170,7 +175,13 @@ export default function OnboardingScreen() {
               onPress={() =>
                 isLastStep
                   ? router.replace("/(tabs)/home")
-                  : setStep(step === "welcome" ? "playback" : "lyrics")
+                  : setStep(
+                      step === "welcome"
+                        ? "playback"
+                        : step === "playback"
+                          ? "lyrics"
+                          : "sonicLab",
+                    )
               }
             >
               <Text className="font-display text-lg font-bold text-accent-contrast dark:text-accent-contrast-dark">

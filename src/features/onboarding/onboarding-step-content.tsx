@@ -3,6 +3,7 @@ import { Image } from "expo-image";
 import { Text, View } from "react-native";
 import palette from "@/theme/palette.json";
 import { ONBOARDING_COVERS } from "./onboarding-artwork-wall";
+import { SonicLabStep } from "./sonic-lab-step";
 import type { OnboardingStep } from "./onboarding-types";
 
 type Theme = typeof palette.dark;
@@ -63,6 +64,10 @@ export function OnboardingStepContent({
         </View>
       </View>
     );
+  }
+
+  if (step === "sonicLab") {
+    return <SonicLabStep theme={theme} />;
   }
 
   return (

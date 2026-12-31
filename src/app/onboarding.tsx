@@ -243,7 +243,7 @@ export default function OnboardingScreen() {
               className="min-h-[56px] items-center justify-center rounded-full bg-accent px-5 active:scale-[0.98] active:opacity-90 dark:bg-accent-dark"
               onPress={() => router.replace("/(tabs)/home")}
             >
-              <Text className="font-display text-base font-bold text-accent-contrast dark:text-accent-contrast-dark">
+              <Text className="font-display text-lg font-bold text-accent-contrast dark:text-accent-contrast-dark">
                 Start listening
               </Text>
             </Pressable>

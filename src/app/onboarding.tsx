@@ -187,11 +187,11 @@ export default function OnboardingScreen() {
         style={{ top: top + 8 }}
       >
         <View className="min-h-11 flex-row items-center gap-2.5 rounded-full bg-canvas py-1 pl-1 pr-4 dark:bg-canvas-dark">
-          <View className="h-9 w-9 items-center justify-center rounded-full bg-accent-soft dark:bg-accent-soft-dark">
-            <Text className="font-display text-lg font-bold text-accent dark:text-accent-dark">
-              V
-            </Text>
-          </View>
+          <Image
+            source={require("../../assets/images/icon.png")}
+            contentFit="cover"
+            style={{ width: 36, height: 36, borderRadius: 18 }}
+          />
           <Text className="font-display text-sm font-bold tracking-[0.2em] text-ink dark:text-ink-dark">
             VYRA
           </Text>

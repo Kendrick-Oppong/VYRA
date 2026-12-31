@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { Link } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
@@ -9,11 +10,11 @@ export function MiniPlayerAccessory() {
         accessibilityRole="button"
         className="mx-3 my-2 min-h-[58px] flex-row items-center gap-3 rounded-[20px] border border-border bg-surface px-3.5 active:opacity-75 dark:border-border-dark dark:bg-surface-dark"
       >
-        <View className="h-10 w-10 items-center justify-center rounded-[14px] bg-accent-soft dark:bg-accent-soft-dark">
-          <Text className="font-display text-lg font-bold text-accent dark:text-accent-dark">
-            V
-          </Text>
-        </View>
+        <Image
+          source={require("../../../assets/images/icon.png")}
+          contentFit="cover"
+          style={{ width: 40, height: 40, borderRadius: 14 }}
+        />
         <View className="min-w-0 flex-1 gap-0.5">
           <Text
             className="font-display text-sm font-semibold text-ink dark:text-ink-dark"

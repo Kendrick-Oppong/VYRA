@@ -14,11 +14,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const COVERS = [
   require("../../assets/images/onboarding/amber-horizon.jpg"),
+  require("../../assets/images/onboarding/bronze-echo.jpg"),
   require("../../assets/images/onboarding/crimson-stage.jpg"),
   require("../../assets/images/onboarding/harbor-midnight.jpg"),
+  require("../../assets/images/onboarding/obsidian-vinyl.jpg"),
   require("../../assets/images/onboarding/prism-studies.jpg"),
   require("../../assets/images/onboarding/rain-glasshouse.jpg"),
+  require("../../assets/images/onboarding/solstice-mist.jpg"),
   require("../../assets/images/onboarding/travertine-chambers.jpg"),
+  require("../../assets/images/onboarding/velvet-dusk.jpg"),
 ];
 
 const GAP = 12;
@@ -123,9 +127,13 @@ export default function OnboardingScreen() {
           style={{
             flexDirection: "row",
             gap: GAP,
+            // Keep this box the size of the visible area so the tilt pivots
+            // on screen, not halfway down the full length of the columns.
+            position: "absolute",
+            top: -60,
+            bottom: -60,
+            left: -width * 0.125,
             width: width * 1.25,
-            marginLeft: -width * 0.125,
-            marginTop: -40,
             transform: [{ rotate: "-8deg" }],
           }}
         >
@@ -196,7 +204,7 @@ export default function OnboardingScreen() {
             <Text className="font-display text-xs font-bold uppercase tracking-[0.2em] text-accent dark:text-accent-dark">
               A more personal listening space
             </Text>
-            <Text className="font-display text-[38px] font-bold leading-[43px] text-ink dark:text-ink-dark">
+            <Text className="font-display text-[25px] font-bold leading-[27px] text-ink dark:text-ink-dark">
               Music should look as good as it sounds.
             </Text>
             <Text className="font-sans text-base leading-6 text-secondary dark:text-secondary-dark">
@@ -208,16 +216,13 @@ export default function OnboardingScreen() {
           <View className="gap-4">
             <Pressable
               accessibilityRole="button"
-              className="min-h-[60px] items-center justify-center rounded-full bg-accent px-5 active:scale-[0.98] active:opacity-90 dark:bg-accent-dark"
+              className="min-h-[56px] items-center justify-center rounded-full bg-accent px-5 active:scale-[0.98] active:opacity-90 dark:bg-accent-dark"
               onPress={() => router.replace("/(tabs)/home")}
             >
               <Text className="font-display text-base font-bold text-accent-contrast dark:text-accent-contrast-dark">
                 Start listening
               </Text>
             </Pressable>
-            <Text className="text-center font-sans text-xs text-muted dark:text-muted-dark">
-              A calm, local-first music experience.
-            </Text>
           </View>
         </View>
       </Animated.View>

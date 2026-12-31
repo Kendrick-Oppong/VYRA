@@ -1,5 +1,5 @@
 import { TabStackLayout } from "@/components/navigation/tab-stack-layout";
 
 export default function ProfileLayout() {
-  return <TabStackLayout />;
+  return <TabStackLayout title="Profile" />;
 }

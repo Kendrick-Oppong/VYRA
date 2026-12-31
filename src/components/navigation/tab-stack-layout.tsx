@@ -4,7 +4,13 @@ import { Pressable } from "react-native";
 import palette from "@/theme/palette.json";
 import { useAppColorScheme } from "@/theme/use-app-color-scheme";
 
-export function TabStackLayout() {
+interface TabStackLayoutProps {
+  title?: string;
+}
+
+export function TabStackLayout({
+  title = "VYRA",
+}: Readonly<TabStackLayoutProps>) {
   const colorScheme = useAppColorScheme();
   const theme = colorScheme === "dark" ? palette.dark : palette.light;
 
@@ -30,7 +36,7 @@ export function TabStackLayout() {
         headerShadowVisible: false,
         headerStyle: { backgroundColor: theme.canvas },
         headerTintColor: theme.text,
-        headerTitle: "VYRA",
+        headerTitle: title,
         headerTitleStyle: {
           fontFamily: "Bai Jamjuree",
           fontSize: 18,
@@ -38,7 +44,7 @@ export function TabStackLayout() {
         },
       }}
     >
-      <Stack.Screen name="index" options={{ title: "VYRA" }} />
+      <Stack.Screen name="index" options={{ title }} />
     </Stack>
   );
 }

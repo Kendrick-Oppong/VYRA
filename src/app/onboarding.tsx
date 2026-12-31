@@ -5,7 +5,7 @@ import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
 export default function OnboardingScreen() {
   return (
     <PlaceholderScreen
-      eyebrow="WELCOME TO SONORA"
+      eyebrow="WELCOME TO VYRA"
       title="Music should look as good as it sounds."
       description="A calm, local-first player shaped by charcoal surfaces, warm amber accents, and dynamic artwork."
     >
@@ -15,7 +15,7 @@ export default function OnboardingScreen() {
           className="min-h-12 items-center justify-center rounded-2xl bg-accent px-5 active:opacity-75"
         >
           <Text className="font-display text-base text-accent-contrast">
-            Continue to Sonora
+            Continue to VYRA
           </Text>
         </Pressable>
       </Link>

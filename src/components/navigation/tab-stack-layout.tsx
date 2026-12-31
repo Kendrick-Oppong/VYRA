@@ -30,7 +30,7 @@ export function TabStackLayout() {
         headerShadowVisible: false,
         headerStyle: { backgroundColor: theme.canvas },
         headerTintColor: theme.text,
-        headerTitle: "SONORA",
+        headerTitle: "VYRA",
         headerTitleStyle: {
           fontFamily: "Bai Jamjuree",
           fontSize: 18,
@@ -38,7 +38,7 @@ export function TabStackLayout() {
         },
       }}
     >
-      <Stack.Screen name="index" options={{ title: "SONORA" }} />
+      <Stack.Screen name="index" options={{ title: "VYRA" }} />
     </Stack>
   );
 }

@@ -5,13 +5,13 @@ export function MiniPlayerAccessory() {
   return (
     <Link href="/now-playing" asChild>
       <Pressable
-        accessibilityLabel="Open the Sonora player"
+        accessibilityLabel="Open the VYRA player"
         accessibilityRole="button"
         className="mx-3 my-2 min-h-[58px] flex-row items-center gap-3 rounded-[20px] border border-border bg-surface px-3.5 active:opacity-75 dark:border-border-dark dark:bg-surface-dark"
       >
         <View className="h-10 w-10 items-center justify-center rounded-[14px] bg-accent-soft dark:bg-accent-soft-dark">
           <Text className="font-display text-lg font-bold text-accent dark:text-accent-dark">
-            S
+            V
           </Text>
         </View>
         <View className="min-w-0 flex-1 gap-0.5">

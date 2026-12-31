@@ -9,7 +9,7 @@ import { Pressable, Text, View } from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-function SonoraTabBar({
+function VyraTabBar({
   state,
   descriptors,
   emitter,
@@ -114,7 +114,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      tabBar={(props) => <SonoraTabBar {...props} />}
+      tabBar={(props) => <VyraTabBar {...props} />}
       screenOptions={{
         headerShown: false,
         animation: "shift",

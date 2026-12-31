@@ -3,7 +3,7 @@ import { PlaceholderScreen } from "@/components/ui/placeholder-screen";
 export default function ProfileScreen() {
   return (
     <PlaceholderScreen
-      eyebrow="YOUR SONORA"
+      eyebrow="YOUR VYRA"
       title="Profile"
       description="Personal listening preferences, appearance, and app tools will live here."
       links={[

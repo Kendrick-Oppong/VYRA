@@ -1,6 +1,6 @@
-# Sonora
+# VYRA
 
-Sonora is an Expo music player based on the separate Sonora prototype. It uses Expo Router for navigation and NativeWind for Tailwind-style classes on React Native components.
+VYRA is an Expo music player. It uses Expo Router for navigation and NativeWind for Tailwind-style classes on React Native components.
 
 ## Get started
 
@@ -31,7 +31,7 @@ Use `className` on React Native components for common layout and typography, for
 ```tsx
 <View className="gap-4 rounded-2xl bg-surface p-4 dark:bg-surface-dark">
   <Text className="font-display text-lg text-ink dark:text-ink-dark">
-    Hello, Sonora
+    Hello, VYRA
   </Text>
 </View>
 ```

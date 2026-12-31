@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, Stack } from "expo-router";
 import { useEffect, useState } from "react";
 import {
@@ -11,6 +12,8 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import palette from "@/theme/palette.json";
+import { useAppColorScheme } from "@/theme/use-app-color-scheme";
 
 const COVERS = [
   require("../../assets/images/onboarding/amber-horizon.jpg"),
@@ -26,7 +29,8 @@ const COVERS = [
 ];
 
 const GAP = 12;
-const FADE_STEPS = 16;
+const TOP_FADE = 0;
+const BOTTOM_FADE = 80;
 
 function CoverColumn({
   index,
@@ -87,6 +91,8 @@ function CoverColumn({
 export default function OnboardingScreen() {
   const { width } = useWindowDimensions();
   const { top, bottom } = useSafeAreaInsets();
+  const colorScheme = useAppColorScheme();
+  const { canvas } = colorScheme === "dark" ? palette.dark : palette.light;
   const [animate, setAnimate] = useState(false);
   const [entrance] = useState(() => new Animated.Value(0));
   const size = (width * 1.25 - GAP * 2) / 3;
@@ -147,15 +153,33 @@ export default function OnboardingScreen() {
           ))}
         </View>
 
-        <View pointerEvents="none" className="absolute bottom-0 left-0 right-0">
-          {Array.from({ length: FADE_STEPS }, (_, i) => (
-            <View
-              key={i}
-              className="bg-canvas dark:bg-canvas-dark"
-              style={{ height: 10, opacity: (i / (FADE_STEPS - 1)) ** 1.6 }}
-            />
-          ))}
-        </View>
+        {/* Keeps the status bar readable over dark or light artwork. */}
+        <LinearGradient
+          pointerEvents="none"
+          // D1 is 82% opacity, 00 is fully transparent.
+          colors={[`${canvas}D1`, `${canvas}D1`, `${canvas}00`]}
+          locations={[0, top / (top + TOP_FADE), 1]}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: top + TOP_FADE,
+          }}
+        />
+
+        <LinearGradient
+          pointerEvents="none"
+          colors={[`${canvas}00`, `${canvas}99`, canvas]}
+          locations={[0, 0.6, 1]}
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: BOTTOM_FADE,
+          }}
+        />
       </View>
 
       <View

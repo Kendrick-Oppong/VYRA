@@ -137,7 +137,11 @@ export function LibraryScreen({
     if (deviceLibrary?.isIndexingDeviceTracks) {
       return "Scanning your full library…";
     }
-    return `${tracks.length} ${tracks.length === 1 ? "track" : "tracks"} · ${importedFileCount} imported`;
+    if (deviceLibrary) {
+      const deviceTrackCount = Math.max(0, tracks.length - importedFileCount);
+      return `${deviceTrackCount} device songs · ${importedFileCount} added files`;
+    }
+    return `${tracks.length} tracks in library`;
   })();
   const header = (
     <View>

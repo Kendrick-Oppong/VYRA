@@ -3,7 +3,7 @@ export const LIBRARY_PAGE_SIZE = 200;
 export const LIBRARY_SECTIONS = [
   { id: "all", label: "Songs" },
   { id: "device", label: "On device" },
-  { id: "imported", label: "Imported" },
+  { id: "imported", label: "Added files" },
 ] as const;
 
 export const LIBRARY_ERROR_MESSAGES = {

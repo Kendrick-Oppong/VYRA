@@ -4,14 +4,16 @@ import { ARTWORK_PRELOADED_TRACK_LIMIT } from "../constants/artwork";
 import { AudioFileRow } from "../components/audio-file-row";
 import type { LibraryTrack } from "../types";
 
-type TrackIdentity = Pick<LibraryTrack, "id">;
+type TrackIdentity = Pick<LibraryTrack, "id" | "title">;
 
 function hasTrackIdentity(item: unknown): item is TrackIdentity {
   return (
     typeof item === "object" &&
     item !== null &&
     "id" in item &&
-    typeof item.id === "string"
+    typeof item.id === "string" &&
+    "title" in item &&
+    typeof item.title === "string"
   );
 }
 

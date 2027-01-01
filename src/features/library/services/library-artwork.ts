@@ -3,6 +3,7 @@ import { ARTWORK_EXTRACTION_CONCURRENCY, ARTWORK_REQUEST_CACHE_LIMIT } from "../
 import type { ArtworkSource } from "@/features/player/playback-types";
 import { readEmbeddedArtwork } from "../utils/embedded-artwork";
 import { artworkSourceKey, resolveArtworkSource } from "../utils/artwork-source";
+import { libraryArtworkNativeModule } from "../../../../modules/library-artwork/src/LibraryArtworkModule";
 
 const artworkDirectory = new Directory(Paths.cache, "library-artwork");
 const requests = new Map<string, Promise<string | null>>();
@@ -39,6 +40,13 @@ async function extractArtwork(uri: string): Promise<string | null> {
   for (const extension of ["jpg", "png", "webp"]) {
     const cached = new File(artworkDirectory, key + "." + extension);
     if (cached.exists) return cached.uri;
+  }
+
+  try {
+    const nativeArtworkUri = await libraryArtworkNativeModule?.getArtworkUriAsync(uri);
+    if (nativeArtworkUri) return nativeArtworkUri;
+  } catch {
+    // Fall through to the format readers below when the platform extractor fails.
   }
 
   const handle = new File(uri).open(FileMode.ReadOnly);

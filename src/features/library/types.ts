@@ -18,11 +18,18 @@ export type DeviceAudioTrack = {
   title: string;
   subtitle: string;
   format?: string;
+  folderId?: string;
+};
+
+export type DeviceAudioFolder = {
+  id: string;
+  name: string;
+  trackCount: number;
 };
 
 export type DeviceAudioPage = {
   tracks: DeviceAudioTrack[];
-  nextOffset?: number;
+  nextCursor?: string;
 };
 
 export type AudioLibraryPermission = Awaited<

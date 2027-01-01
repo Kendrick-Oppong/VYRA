@@ -1,6 +1,10 @@
-import type { AudioLibraryPermission, LibraryTrack } from "../types";
+import type {
+  AudioLibraryPermission,
+  DeviceAudioFolder,
+  LibraryTrack,
+} from "../types";
 
-export type LibraryFilter = "all" | "device" | "imported";
+export type LibraryFilter = "all" | "device" | "imported" | "folders";
 export type LibrarySheetType = "sections" | "actions" | "filters" | null;
 
 export type DeviceLibraryScreenData = {
@@ -16,6 +20,10 @@ export type DeviceLibraryScreenData = {
   onRetryDeviceTracks: () => void;
   isIndexingDeviceTracks: boolean;
   isLoadingMoreDeviceTracks: boolean;
+  folders: DeviceAudioFolder[];
+  isLoadingDeviceFolders: boolean;
+  excludedFolderIds: string[];
+  onToggleFolder: (folderId: string) => Promise<void>;
 };
 
 export type LibraryScreenProps = {

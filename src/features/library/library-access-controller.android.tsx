@@ -5,6 +5,8 @@ import { OnboardingImportPanel } from "./components/onboarding-import-panel";
 import { LibraryScreen } from "./components/library-screen";
 import { libraryQueryKeys } from "./query-keys";
 import {
+  useDeviceAudioFolders,
+  useExcludedDeviceAudioFolderIds,
   useAudioLibraryPermission,
   useDeviceAudioTracks,
   useImportedAudioFiles,
@@ -14,12 +16,14 @@ import {
   useRequestAudioLibraryPermission,
 } from "./mutations";
 import type {
+  DeviceAudioFolder,
   DeviceAudioTrack,
   ImportedAudioFile,
   LibraryAccessPanelProps,
 } from "./types";
 import { getAudioLibraryErrorMessage } from "./utils/error-messages";
 import { toDeviceLibraryTrack, toImportedLibraryTrack } from "./utils/library-tracks";
+import { saveExcludedDeviceAudioFolderIds } from "./services/device-audio-library-settings";
 
 const EMPTY_DEVICE_TRACKS: DeviceAudioTrack[] = [];
 const EMPTY_IMPORTED_FILES: ImportedAudioFile[] = [];
@@ -39,7 +43,21 @@ function LibraryDataPanel() {
   const permissionQuery = useAudioLibraryPermission();
   const importedQuery = useImportedAudioFiles();
   const permission = permissionQuery.data;
-  const deviceQuery = useDeviceAudioTracks(permission?.granted === true);
+  const foldersQuery = useDeviceAudioFolders(permission?.granted === true);
+  const excludedFoldersQuery = useExcludedDeviceAudioFolderIds(
+    permission?.granted === true,
+  );
+  const excludedFolderIds = excludedFoldersQuery.data ?? EMPTY_EXCLUDED_FOLDER_IDS;
+  const canLoadDeviceTracks =
+    permission?.granted === true &&
+    !foldersQuery.isLoading &&
+    !foldersQuery.error &&
+    !excludedFoldersQuery.isLoading &&
+    !excludedFoldersQuery.error;
+  const deviceQuery = useDeviceAudioTracks(
+    canLoadDeviceTracks,
+    excludedFolderIds,
+  );
   const {
     data: devicePages,
     error: deviceTracksError,
@@ -56,6 +74,8 @@ function LibraryDataPanel() {
   const openAppSettings = openSettings.mutate;
   const refetchPermission = permissionQuery.refetch;
   const refetchImported = importedQuery.refetch;
+  const refetchFolders = foldersQuery.refetch;
+  const refetchExcludedFolders = excludedFoldersQuery.refetch;
 
   useEffect(() => {
     if (
@@ -126,9 +146,41 @@ function LibraryDataPanel() {
     [refetchImported],
   );
   const onRetryDeviceTracks = useCallback(
-    () => void refetchDeviceTracks(),
-    [refetchDeviceTracks],
+    () => {
+      void Promise.all([
+        refetchFolders(),
+        refetchExcludedFolders(),
+      ]).then(() => refetchDeviceTracks());
+    },
+    [refetchDeviceTracks, refetchExcludedFolders, refetchFolders],
   );
+  const onToggleFolder = useCallback(
+    async (folderId: string) => {
+      const previous = queryClient.getQueryData<string[]>(
+        libraryQueryKeys.excludedDeviceFolders(),
+      ) ?? [];
+      const next = previous.includes(folderId)
+        ? previous.filter((id) => id !== folderId)
+        : [...previous, folderId];
+
+      queryClient.setQueryData(
+        libraryQueryKeys.excludedDeviceFolders(),
+        next,
+      );
+      try {
+        await saveExcludedDeviceAudioFolderIds(next);
+      } catch (error) {
+        queryClient.setQueryData(
+          libraryQueryKeys.excludedDeviceFolders(),
+          previous,
+        );
+        throw error;
+      }
+    },
+    [queryClient],
+  );
+  const deviceLibraryError =
+    deviceTracksError ?? foldersQuery.error ?? excludedFoldersQuery.error;
 
   return (
     <LibraryScreen
@@ -137,11 +189,16 @@ function LibraryDataPanel() {
       isInitialLoading={
         importedQuery.isLoading ||
         permissionQuery.isLoading ||
-        (permission?.granted === true && isLoadingDeviceTracks)
+        (permission?.granted === true &&
+          (foldersQuery.isLoading ||
+            excludedFoldersQuery.isLoading ||
+            isLoadingDeviceTracks))
       }
       isRefreshing={
         importedQuery.isRefetching ||
         permissionQuery.isRefetching ||
+        foldersQuery.isRefetching ||
+        excludedFoldersQuery.isRefetching ||
         deviceQuery.isRefetching
       }
       importedFilesErrorMessage={
@@ -162,15 +219,27 @@ function LibraryDataPanel() {
         onRetryPermission,
         onOpenSettings,
         deviceTracksErrorMessage:
-          permission?.granted === true && deviceTracksError
-            ? getAudioLibraryErrorMessage(deviceTracksError)
+          permission?.granted === true && deviceLibraryError
+            ? getAudioLibraryErrorMessage(deviceLibraryError)
             : null,
         onRetryDeviceTracks,
         isIndexingDeviceTracks:
           permission?.granted === true &&
-          (isLoadingDeviceTracks || isFetchingDeviceTracks || hasNextPage),
+          (foldersQuery.isLoading ||
+            excludedFoldersQuery.isLoading ||
+            isLoadingDeviceTracks ||
+            isFetchingDeviceTracks ||
+            hasNextPage),
         isLoadingMoreDeviceTracks: isFetchingNextPage,
+        folders: foldersQuery.data ?? EMPTY_DEVICE_FOLDERS,
+        isLoadingDeviceFolders:
+          foldersQuery.isLoading || excludedFoldersQuery.isLoading,
+        excludedFolderIds,
+        onToggleFolder,
       }}
     />
   );
 }
+
+const EMPTY_EXCLUDED_FOLDER_IDS: string[] = [];
+const EMPTY_DEVICE_FOLDERS: DeviceAudioFolder[] = [];

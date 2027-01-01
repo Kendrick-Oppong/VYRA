@@ -24,8 +24,7 @@ function getArtworkColor(uri: string): Promise<string | null> {
     const image = await Image.loadAsync({ uri }, { maxWidth: 100, maxHeight: 100 });
     const hash = await Image.generateThumbhashAsync(image);
     return thumbhashArtworkColor(hash);
-  })().catch((error: unknown) => {
-    console.warn("Could not derive a color from track artwork.", error);
+  })().catch(() => {
     colors.delete(uri);
     return null;
   });
@@ -54,8 +53,7 @@ export function useArtworkDetails(
         const color = await getArtworkColor(uri);
         if (mounted) setResult({ key: sourceKey, uri, color });
       })
-      .catch((error: unknown) => {
-        console.warn("Could not load embedded track artwork.", error);
+      .catch(() => {
         if (mounted) setResult({ key: sourceKey, uri: null, color: null });
       });
     return () => {

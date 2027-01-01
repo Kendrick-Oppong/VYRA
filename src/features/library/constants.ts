@@ -4,6 +4,7 @@ export const LIBRARY_SECTIONS = [
   { id: "all", label: "Songs" },
   { id: "device", label: "On device" },
   { id: "imported", label: "Added files" },
+  { id: "folders", label: "Folders" },
 ] as const;
 
 export const LIBRARY_ERROR_MESSAGES = {

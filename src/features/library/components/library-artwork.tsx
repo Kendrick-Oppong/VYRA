@@ -26,8 +26,7 @@ function ArtworkImage({ source, identity, size }: { source?: ArtworkSource; iden
         .then((uri) => {
           if (mounted) setArtwork(uri);
         })
-        .catch((error: unknown) => {
-          console.warn("Could not load library thumbnail artwork.", error);
+        .catch(() => {
           if (mounted) setArtwork(null);
         });
     }

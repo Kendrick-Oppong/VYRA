@@ -46,7 +46,7 @@ export async function importAudioFiles(
   onProgress?: (progress: AudioImportProgress) => void,
 ) {
   const selection = await DocumentPicker.getDocumentAsync({
-    type: "audio/*",
+    type: ["audio/*", "application/ogg", "application/x-ogg"],
     multiple: true,
     copyToCacheDirectory: true,
   });
@@ -63,7 +63,7 @@ export async function importAudioFiles(
 
   for (const [index, asset] of selection.assets.entries()) {
     const displayName = decodeFileName(asset.name);
-    const extension = displayName.match(/\.([a-z0-9]{1,10})$/i)?.[1];
+    const extension = displayName.match(/\.([a-z0-9]{1,24})$/i)?.[1];
     const storedName = `${importId}-${index}${extension ? `.${extension.toLowerCase()}` : ""}`;
     const destination = new File(audioDirectory, storedName);
 

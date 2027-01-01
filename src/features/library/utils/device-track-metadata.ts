@@ -1,6 +1,6 @@
 import { audioFileFormat } from "./track-labels";
 
-const AUDIO_EXTENSION = /\.(mp3|m4a|aac|flac|wav|ogg|opus|wma|aiff|alac)$/i;
+const AUDIO_EXTENSION = /\.[a-z0-9]{1,24}$/i;
 
 export function formatDeviceTrackMetadata(filename: string | null, durationMs: number | null) {
   const name = (filename ?? "").replace(AUDIO_EXTENSION, "").trim();

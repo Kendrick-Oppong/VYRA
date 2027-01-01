@@ -1,0 +1,10 @@
+{
+  "platforms": ["android", "apple"],
+  "apple": {
+    "podspecPath": "ios/LibraryArtwork.podspec",
+    "modules": ["LibraryArtworkModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.libraryartwork.LibraryArtworkModule"]
+  }
+}

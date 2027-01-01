@@ -1,5 +1,5 @@
 export function audioFileFormat(filename: string): string | undefined {
-  const extension = filename.match(/\.([a-z0-9]{2,5})$/i)?.[1];
+  const extension = filename.match(/\.([a-z0-9]{1,24})$/i)?.[1];
   return extension?.toUpperCase();
 }
 

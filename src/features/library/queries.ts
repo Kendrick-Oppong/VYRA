@@ -1,9 +1,11 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
+  getDeviceAudioFolders,
   getAudioLibraryPermission,
   getDeviceAudioPage,
 } from "./services/media-library";
 import { getImportedAudioFiles } from "./services/audio-file-library";
+import { getExcludedDeviceAudioFolderIds } from "./services/device-audio-library-settings";
 import { libraryQueryKeys } from "./query-keys";
 
 export function useAudioLibraryPermission() {
@@ -22,12 +24,34 @@ export function useImportedAudioFiles() {
   });
 }
 
-export function useDeviceAudioTracks(enabled: boolean) {
+export function useDeviceAudioFolders(enabled: boolean) {
+  return useQuery({
+    queryKey: libraryQueryKeys.deviceFolders(),
+    queryFn: getDeviceAudioFolders,
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+export function useExcludedDeviceAudioFolderIds(enabled: boolean) {
+  return useQuery({
+    queryKey: libraryQueryKeys.excludedDeviceFolders(),
+    queryFn: getExcludedDeviceAudioFolderIds,
+    enabled,
+    staleTime: Infinity,
+  });
+}
+
+export function useDeviceAudioTracks(
+  enabled: boolean,
+  excludedFolderIds: readonly string[],
+) {
   return useInfiniteQuery({
-    queryKey: libraryQueryKeys.deviceTracks(),
-    queryFn: ({ pageParam }) => getDeviceAudioPage(pageParam),
-    initialPageParam: 0,
-    getNextPageParam: (lastPage) => lastPage.nextOffset,
+    queryKey: [...libraryQueryKeys.deviceTracks(), [...excludedFolderIds].sort()],
+    queryFn: ({ pageParam }) =>
+      getDeviceAudioPage(pageParam, excludedFolderIds),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
     enabled,
     staleTime: 60_000,
   });

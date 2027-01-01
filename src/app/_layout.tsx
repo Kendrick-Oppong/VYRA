@@ -14,6 +14,8 @@ import {
 } from "expo-router/react-navigation";
 import { useEffect } from "react";
 import { AppLaunchScreen } from "@/components/app-launch-screen";
+import { PlaybackProvider } from "@/features/player/playback-provider";
+import { QueryProvider } from "@/providers/query-provider";
 import palette from "@/theme/palette.json";
 import { useAppColorScheme } from "@/theme/use-app-color-scheme";
 
@@ -60,39 +62,49 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={navigationTheme}>
-      <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
-      <Stack screenOptions={{ contentStyle: { backgroundColor: theme.canvas } }}>
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="onboarding" options={{ title: "Welcome" }} />
-        <Stack.Screen name="search" options={{ title: "Search" }} />
-        <Stack.Screen
-          name="now-playing"
-          options={{ presentation: "modal", title: "Now Playing" }}
-        />
-        <Stack.Screen
-          name="queue"
-          options={{
-            presentation: "formSheet",
-            sheetAllowedDetents: [0.5, 1],
-            sheetGrabberVisible: true,
-            title: "Queue",
-          }}
-        />
-        <Stack.Screen
-          name="lyrics-studio"
-          options={{
-            presentation: "formSheet",
-            sheetAllowedDetents: [0.5, 1],
-            sheetGrabberVisible: true,
-            title: "Lyrics Studio",
-          }}
-        />
-        <Stack.Screen name="visuals" options={{ title: "Visuals" }} />
-        <Stack.Screen name="sonic-lab" options={{ title: "Sonic Lab" }} />
-        <Stack.Screen name="settings/[section]" options={{ title: "Settings" }} />
-        <Stack.Screen name="details/[type]/[id]" options={{ title: "Details" }} />
-      </Stack>
+      <QueryProvider>
+        <PlaybackProvider>
+          <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+          <Stack screenOptions={{ contentStyle: { backgroundColor: theme.canvas } }}>
+            <Stack.Screen name="index" options={{ headerShown: false }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="onboarding" options={{ title: "Welcome" }} />
+            <Stack.Screen name="search" options={{ title: "Search" }} />
+            <Stack.Screen
+              name="now-playing"
+              options={{ presentation: "modal", title: "Now Playing" }}
+            />
+            <Stack.Screen
+              name="queue"
+              options={{
+                presentation: "formSheet",
+                sheetAllowedDetents: [0.5, 1],
+                sheetGrabberVisible: true,
+                title: "Queue",
+              }}
+            />
+            <Stack.Screen
+              name="lyrics-studio"
+              options={{
+                presentation: "formSheet",
+                sheetAllowedDetents: [0.5, 1],
+                sheetGrabberVisible: true,
+                title: "Lyrics Studio",
+              }}
+            />
+            <Stack.Screen name="visuals" options={{ title: "Visuals" }} />
+            <Stack.Screen name="sonic-lab" options={{ title: "Sonic Lab" }} />
+            <Stack.Screen
+              name="settings/[section]"
+              options={{ title: "Settings" }}
+            />
+            <Stack.Screen
+              name="details/[type]/[id]"
+              options={{ title: "Details" }}
+            />
+          </Stack>
+        </PlaybackProvider>
+      </QueryProvider>
     </ThemeProvider>
   );
 }

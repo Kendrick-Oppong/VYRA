@@ -1,57 +1,42 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import {
-  importAudioFiles,
-  type AudioImportProgress,
-} from "./audio-file-library";
+import { useImportAudioFiles } from "../mutations";
+import type { AudioImportProgress } from "../types";
+import { getAudioImportErrorMessage } from "../utils/error-messages";
 
 type AudioFileImportButtonProps = {
   label?: string;
-  onImportComplete?: () => void;
   variant?: "primary" | "secondary";
 };
 
-function getErrorMessage(error: unknown) {
-  if (
-    error instanceof Error &&
-    error.message.includes("Illegal character in path")
-  ) {
-    return "VYRA couldn't safely store this audio file. Try selecting it again.";
-  }
-
-  return "VYRA couldn't import the selected audio. Check that the file is available and try again.";
-}
-
 export function AudioFileImportButton({
   label = "Import audio files",
-  onImportComplete,
   variant = "secondary",
 }: AudioFileImportButtonProps) {
-  const [isImporting, setIsImporting] = useState(false);
   const [progress, setProgress] = useState<AudioImportProgress | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const importMutation = useImportAudioFiles();
   const isPrimary = variant === "primary";
+  const isImporting = importMutation.isPending;
+  const errorMessage = importMutation.error
+    ? getAudioImportErrorMessage(importMutation.error)
+    : null;
 
   const handleImport = async () => {
-    setIsImporting(true);
     setMessage(null);
-    setErrorMessage(null);
     setProgress(null);
+    importMutation.reset();
 
     try {
-      const importedFiles = await importAudioFiles(setProgress);
+      const importedFiles = await importMutation.mutateAsync(setProgress);
       if (importedFiles) {
         const count = importedFiles.length;
         setMessage(`Added ${count} audio ${count === 1 ? "file" : "files"}.`);
       }
     } catch (error) {
       console.error("Audio file import failed", error);
-      setErrorMessage(getErrorMessage(error));
     } finally {
-      setIsImporting(false);
       setProgress(null);
-      onImportComplete?.();
     }
   };
 
@@ -80,7 +65,7 @@ export function AudioFileImportButton({
       </Pressable>
       {isImporting ? (
         <Text
-          accessibilityRole="status"
+          accessibilityLiveRegion="polite"
           className="font-sans text-sm leading-5 text-secondary dark:text-secondary-dark"
         >
           {progress
@@ -91,7 +76,7 @@ export function AudioFileImportButton({
       {message ? (
         <Text
           selectable
-          accessibilityRole="status"
+          accessibilityLiveRegion="polite"
           className="font-sans text-sm leading-5 text-secondary dark:text-secondary-dark"
         >
           {message}

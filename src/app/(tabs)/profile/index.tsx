@@ -26,7 +26,7 @@ export default function ProfileScreen() {
           description: "Equalizer, effects, and audio output.",
         },
         {
-          href: "/onboarding",
+          href: { pathname: "/onboarding", params: { replay: "true" } },
           title: "Onboarding",
           description: "The first-run introduction from the prototype.",
         },

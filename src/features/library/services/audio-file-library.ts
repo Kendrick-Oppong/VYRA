@@ -1,17 +1,6 @@
 import * as DocumentPicker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";
-
-export type ImportedAudioFile = {
-  id: string;
-  name: string;
-  uri: string;
-  size: number | null;
-};
-
-export type AudioImportProgress = {
-  current: number;
-  total: number;
-};
+import type { AudioImportProgress, ImportedAudioFile } from "../types";
 
 const audioDirectory = new Directory(Paths.document, "audio-library");
 const metadataFileName = "library-metadata.json";

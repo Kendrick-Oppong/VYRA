@@ -6,7 +6,10 @@ import type {
   DeviceAudioFolder,
   DeviceAudioPage,
 } from "../types";
-import { formatDeviceTrackMetadata } from "../utils/device-track-metadata";
+import {
+  formatDeviceTrackMetadata,
+  isWhatsAppVoiceNoteFilename,
+} from "../utils/device-track-metadata";
 
 export function getAudioLibraryPermission(): Promise<AudioLibraryPermission> {
   return LegacyMediaLibrary.getPermissionsAsync(false, ["audio"]);
@@ -58,7 +61,11 @@ export async function getDeviceAudioPage(
 
   return {
     tracks: page.assets
-      .filter((asset) => !asset.albumId || !excludedFolders.has(asset.albumId))
+      .filter(
+        (asset) =>
+          !isWhatsAppVoiceNoteFilename(asset.filename) &&
+          (!asset.albumId || !excludedFolders.has(asset.albumId)),
+      )
       .map((asset) => ({
         id: asset.id,
         folderId: asset.albumId,

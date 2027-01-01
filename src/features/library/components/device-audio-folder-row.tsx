@@ -39,7 +39,7 @@ export const DeviceAudioFolderRow = memo(function DeviceAudioFolderRow({
           {folder.name}
         </Text>
         <Text className="font-sans text-xs text-secondary dark:text-secondary-dark">
-          {folder.trackCount} {folder.trackCount === 1 ? "song" : "songs"} · {excluded ? "Excluded" : "Included"}
+          {folder.trackCount} {folder.trackCount === 1 ? "audio file" : "audio files"} · {excluded ? "Excluded" : "Included"}
         </Text>
       </View>
       <Pressable

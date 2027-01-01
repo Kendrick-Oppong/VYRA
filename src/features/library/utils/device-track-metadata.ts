@@ -1,6 +1,11 @@
 import { audioFileFormat } from "./track-labels";
 
 const AUDIO_EXTENSION = /\.[a-z0-9]{1,24}$/i;
+const WHATSAPP_VOICE_NOTE_FILENAME = /^(?:AUD|PTT)-\d{8}-WA\d{4,}(?:\.[a-z0-9]{1,24})?$/i;
+
+export function isWhatsAppVoiceNoteFilename(filename: string | null) {
+  return filename !== null && WHATSAPP_VOICE_NOTE_FILENAME.test(filename.trim());
+}
 
 export function formatDeviceTrackMetadata(filename: string | null, durationMs: number | null) {
   const name = (filename ?? "").replace(AUDIO_EXTENSION, "").trim();

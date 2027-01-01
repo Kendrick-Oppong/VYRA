@@ -1,28 +1,19 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useCallback, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
-import { PullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
+import { useCallback, useDeferredValue, useMemo, useState } from "react";
+import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { usePullToRefreshControl } from "@/components/ui/pull-to-refresh-control";
+import palette from "@/theme/palette.json";
+import { useAppColorScheme } from "@/theme/use-app-color-scheme";
 import type { AudioLibraryPermission, LibraryTrack } from "../types";
 import { AudioFileImportButton } from "./audio-file-import-button";
 import { AudioFileRow } from "./audio-file-row";
 import { LibraryPermissionCard } from "./library-permission-card";
-import { LibrarySearchField } from "./library-search-field";
-import palette from "@/theme/palette.json";
-import { useAppColorScheme } from "@/theme/use-app-color-scheme";
+import { LibraryScreenHeader } from "./library-screen-header";
+import { LibrarySheet, LibrarySheetOption } from "./library-sheet";
 
 type LibraryFilter = "all" | "device" | "imported";
-type LibraryFilterOption = {
-  id: LibraryFilter;
-  label: string;
-  count: number;
-};
+type LibrarySheetType = "sections" | "actions" | "filters" | null;
 
 type AndroidLibraryScreenProps = {
   tracks: LibraryTrack[];
@@ -47,6 +38,15 @@ type AndroidLibraryScreenProps = {
   onLoadMoreDeviceTracks: () => void;
 };
 
+const SECTIONS: { id: LibraryFilter; label: string }[] = [
+  { id: "all", label: "Songs" },
+  { id: "device", label: "On device" },
+  { id: "imported", label: "Imported" },
+];
+
+const keyExtractor = (track: LibraryTrack) => track.id;
+const renderTrack = ({ item }: { item: LibraryTrack }) => <AudioFileRow track={item} />;
+
 export function AndroidLibraryScreen({
   tracks,
   importedFileCount,
@@ -69,290 +69,139 @@ export function AndroidLibraryScreen({
   onRefresh,
   onLoadMoreDeviceTracks,
 }: AndroidLibraryScreenProps) {
-  const colorScheme = useAppColorScheme();
-  const theme = colorScheme === "dark" ? palette.dark : palette.light;
-  const [filter, setFilter] = useState<LibraryFilter>("all");
+  const theme = useAppColorScheme() === "dark" ? palette.dark : palette.light;
+  const insets = useSafeAreaInsets();
+  const [section, setSection] = useState<LibraryFilter>("all");
   const [search, setSearch] = useState("");
-  const [sortAscending, setSortAscending] = useState(true);
-
-  const filterOptions = useMemo<LibraryFilterOption[]>(
-    () => [
-      { id: "all", label: "All songs", count: tracks.length },
-      {
-        id: "device",
-        label: "On device",
-        count: tracks.filter((track) => track.source === "device").length,
-      },
-      { id: "imported", label: "Imported", count: importedFileCount },
-    ],
-    [importedFileCount, tracks],
-  );
+  const deferredSearch = useDeferredValue(search);
+  const [ascending, setAscending] = useState(true);
+  const [sheet, setSheet] = useState<LibrarySheetType>(null);
+  const closeSheet = useCallback(() => setSheet(null), []);
+  const openSections = useCallback(() => setSheet("sections"), []);
+  const openActions = useCallback(() => setSheet("actions"), []);
+  const openFilters = useCallback(() => setSheet("filters"), []);
+  const refreshControl = usePullToRefreshControl({ refreshing: isRefreshing, onRefresh });
 
   const filteredTracks = useMemo(() => {
-    const normalizedSearch = search.trim().toLocaleLowerCase();
+    const query = deferredSearch.trim().toLocaleLowerCase();
     return tracks
-      .filter((track) => filter === "all" || track.source === filter)
-      .filter(
-        (track) =>
-          !normalizedSearch ||
-          `${track.title} ${track.subtitle}`
-            .toLocaleLowerCase()
-            .includes(normalizedSearch),
-      )
-      .sort((left, right) =>
-        sortAscending
-          ? left.title.localeCompare(right.title)
-          : right.title.localeCompare(left.title),
-      );
-  }, [filter, search, sortAscending, tracks]);
+      .filter((track) => section === "all" || track.source === section)
+      .filter((track) => !query || (track.title + " " + track.subtitle).toLocaleLowerCase().includes(query))
+      .sort((left, right) => ascending
+        ? left.title.localeCompare(right.title)
+        : right.title.localeCompare(left.title));
+  }, [tracks, section, deferredSearch, ascending]);
 
-  const renderTrack = useCallback(
-    ({ item }: { item: LibraryTrack }) => <AudioFileRow track={item} />,
-    [],
-  );
+  const sectionLabel = SECTIONS.find((item) => item.id === section)?.label ?? "Songs";
+  const showAccess = !permission?.granted && section !== "imported";
+  const handleAccess = () => {
+    if (isPermissionLoading || isRequestingPermission || isOpeningSettings) return;
+    if (permissionErrorMessage && !permission) onRetryPermission();
+    else if (permission && !permission.canAskAgain) onOpenSettings();
+    else onRequestAccess();
+  };
+  const accessLabel = isPermissionLoading ? "Checking audio access…"
+    : permissionErrorMessage && !permission ? "Retry audio access"
+    : permission && !permission.canAskAgain ? "Open audio access settings"
+    : "Allow device music access";
 
-  const header = useMemo(
-    () => (
-      <View className="gap-6 pb-3">
-        <View className="flex-row items-start justify-between gap-4">
-          <View className="min-w-0 flex-1 gap-2">
-            <Text className="font-medium text-xs uppercase tracking-[0.18em] text-accent dark:text-accent-dark">
-              YOUR COLLECTION
-            </Text>
-            <Text className="font-display text-4xl leading-tight text-ink dark:text-ink-dark">
-              Library
-            </Text>
-            <Text className="font-sans text-sm leading-5 text-secondary dark:text-secondary-dark">
-              {tracks.length} {tracks.length === 1 ? "song" : "songs"} ·{" "}
-              {importedFileCount} imported
-            </Text>
-          </View>
-          {permission?.granted ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Rescan device music"
-              className="h-11 w-11 items-center justify-center rounded-full bg-elevated active:opacity-70 dark:bg-elevated-dark"
-              onPress={onRefresh}
-            >
-              <Ionicons name="refresh" size={19} color={theme.accent} />
-            </Pressable>
-          ) : null}
-        </View>
-
-        <LibraryPermissionCard
-          permission={permission}
-          isChecking={isPermissionLoading}
-          isBusy={isRequestingPermission || isOpeningSettings}
-          errorMessage={permissionErrorMessage}
-          onRequestAccess={onRequestAccess}
-          onRetry={onRetryPermission}
-          onOpenSettings={onOpenSettings}
-        />
-
-        <AudioFileImportButton label="Import audio files" variant="primary" />
-
-        <View className="gap-3">
-          <View className="flex-row items-center justify-between">
-            <Text className="font-display text-lg font-bold text-ink dark:text-ink-dark">
-              Songs
-            </Text>
-            <Text className="font-sans text-sm text-secondary dark:text-secondary-dark">
-              {filteredTracks.length} shown
-            </Text>
-          </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerClassName="gap-2"
-          >
-            {filterOptions.map((option) => {
-              const isSelected = filter === option.id;
-              return (
-                <Pressable
-                  key={option.id}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isSelected }}
-                  className={`min-h-10 flex-row items-center gap-2 rounded-full px-4 ${
-                    isSelected
-                      ? "bg-accent dark:bg-accent-dark"
-                      : "bg-elevated dark:bg-elevated-dark"
-                  }`}
-                  onPress={() => setFilter(option.id)}
-                >
-                  <Text
-                    className={`font-display text-sm font-semibold ${
-                      isSelected
-                        ? "text-accent-contrast dark:text-accent-contrast-dark"
-                        : "text-secondary dark:text-secondary-dark"
-                    }`}
-                  >
-                    {option.label}
-                  </Text>
-                  <Text
-                    className={`font-sans text-xs ${
-                      isSelected
-                        ? "text-accent-contrast dark:text-accent-contrast-dark"
-                        : "text-secondary dark:text-secondary-dark"
-                    }`}
-                  >
-                    {option.count}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-
-          <View className="flex-row items-center gap-2">
-            <View className="min-w-0 flex-1">
-              <LibrarySearchField
-                accessibilityLabel="Search music library"
-                value={search}
-                onChangeText={setSearch}
-              />
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Sort ${sortAscending ? "A to Z" : "Z to A"}`}
-              accessibilityState={{ selected: !sortAscending }}
-              className="h-12 min-w-12 flex-row items-center justify-center gap-1 rounded-2xl bg-elevated px-3 active:opacity-70 dark:bg-elevated-dark"
-              onPress={() => setSortAscending((current) => !current)}
-            >
-              <Ionicons name="swap-vertical" size={17} color={theme.accent} />
-              <Text className="font-display text-xs font-bold text-ink dark:text-ink-dark">
-                {sortAscending ? "A-Z" : "Z-A"}
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-
-        {importedFilesErrorMessage || deviceTracksErrorMessage ? (
-          <View className="flex-row items-center gap-3 rounded-2xl bg-elevated p-4 dark:bg-elevated-dark">
-            <Ionicons
-              name="warning-outline"
-              size={19}
-              color={theme.secondary}
-            />
-            <Text
-              selectable
-              accessibilityRole="alert"
-              className="flex-1 font-sans text-sm leading-5 text-secondary dark:text-secondary-dark"
-            >
-                {importedFilesErrorMessage ??
-                  deviceTracksErrorMessage ??
-                  "Some songs could not be loaded. Your available music is still shown."}
-            </Text>
-            {importedFilesErrorMessage ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Retry imported songs"
-                onPress={onRetryImportedFiles}
-              >
-                <Text className="font-display text-sm font-bold text-accent dark:text-accent-dark">
-                  Retry
-                </Text>
-              </Pressable>
-            ) : deviceTracksErrorMessage ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Retry device scan"
-                onPress={onRetryDeviceTracks}
-              >
-                <Text className="font-display text-sm font-bold text-accent dark:text-accent-dark">
-                  Retry
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
-        ) : null}
-      </View>
-    ),
-    [
-      deviceTracksErrorMessage,
-      filteredTracks.length,
-      filter,
-      filterOptions,
-      importedFileCount,
-      importedFilesErrorMessage,
-      isOpeningSettings,
-      isPermissionLoading,
-      isRequestingPermission,
-      onOpenSettings,
-      onRefresh,
-      onRequestAccess,
-      onRetryDeviceTracks,
-      onRetryImportedFiles,
-      onRetryPermission,
-      permission,
-      permissionErrorMessage,
-      search,
-      sortAscending,
-      theme.accent,
-      theme.secondary,
-      tracks.length,
-    ],
-  );
-
-  const emptyState = isInitialLoading ? (
-    <View className="items-center gap-3 px-5 py-12">
-      <ActivityIndicator size="small" color={theme.accent} />
-      <Text className="font-sans text-sm text-secondary dark:text-secondary-dark">
-        Finding your music…
-      </Text>
-    </View>
-  ) : filteredTracks.length === 0 ? (
-    <View className="items-center gap-3 rounded-2xl border border-border bg-surface px-5 py-8 dark:border-border-dark dark:bg-surface-dark">
-      <View className="h-12 w-12 items-center justify-center rounded-full bg-accent/10 dark:bg-accent-dark/10">
-        <Ionicons
-          name="musical-notes-outline"
-          size={22}
-          color={theme.accent}
-        />
-      </View>
-      <Text className="font-display text-base font-bold text-ink dark:text-ink-dark">
-        {search
-          ? "No matching songs"
-          : filter === "device" && !permission?.granted
-            ? "Device access is off"
-            : "Your collection starts here"}
-      </Text>
-      <Text className="text-center font-sans text-sm leading-5 text-secondary dark:text-secondary-dark">
-        {search
-          ? "Try another title or clear your search."
-          : filter === "device" && !permission?.granted
-            ? "Allow audio access above to scan music stored on this device."
-            : filter === "imported"
-              ? "Import audio files to keep them ready to play offline."
-              : "Import audio files or allow device access to add music."}
-      </Text>
-      {search ? (
+  const header = (
+    <View>
+      <LibraryScreenHeader
+        title="Library"
+        summary={tracks.length + (tracks.length === 1 ? " track" : " tracks") + " · " + importedFileCount + " imported"}
+        section={sectionLabel}
+        search={search}
+        onSearchChange={setSearch}
+        onBrowse={openSections}
+        onActions={openActions}
+        onFilters={openFilters}
+        hasActiveFilters={!ascending}
+      />
+      {showAccess ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => setSearch("")}
-          className="min-h-10 justify-center px-3"
+          disabled={isPermissionLoading || isRequestingPermission || isOpeningSettings}
+          onPress={handleAccess}
+          className="mb-4 min-h-12 flex-row items-center gap-3 rounded-xl border border-border bg-surface px-3 active:opacity-70 dark:border-border-dark dark:bg-surface-dark"
         >
-          <Text className="font-display text-sm font-bold text-accent dark:text-accent-dark">
-            Clear search
-          </Text>
+          <Ionicons name="phone-portrait-outline" size={20} color={theme.accent} />
+          <Text className="flex-1 font-display text-sm font-semibold text-ink dark:text-ink-dark">{accessLabel}</Text>
+          <Ionicons name="chevron-forward" size={17} color={theme.secondary} />
         </Pressable>
       ) : null}
+      {importedFilesErrorMessage || deviceTracksErrorMessage ? (
+        <View className="mb-4 gap-2 rounded-xl bg-elevated p-3 dark:bg-elevated-dark">
+          <Text accessibilityRole="alert" className="font-sans text-sm text-secondary dark:text-secondary-dark">
+            {importedFilesErrorMessage ?? deviceTracksErrorMessage}
+          </Text>
+          <LibrarySheetOption label="Retry" onPress={importedFilesErrorMessage ? onRetryImportedFiles : onRetryDeviceTracks} />
+        </View>
+      ) : null}
     </View>
-  ) : null;
+  );
+
+  const empty = isInitialLoading ? (
+    <View className="items-center gap-3 py-10">
+      <ActivityIndicator size="small" color={theme.accent} />
+      <Text className="font-sans text-sm text-secondary dark:text-secondary-dark">Finding your music…</Text>
+    </View>
+  ) : (
+    <View className="items-center gap-3 rounded-2xl border border-border bg-surface px-5 py-8 dark:border-border-dark dark:bg-surface-dark">
+      <Ionicons name="musical-notes-outline" size={26} color={theme.accent} />
+      <Text className="font-display text-base font-bold text-ink dark:text-ink-dark">
+        {search.trim() ? "No matching tracks" : "No tracks found"}
+      </Text>
+      <Text className="text-center font-sans text-sm text-secondary dark:text-secondary-dark">
+        {search.trim() ? "Try another search." : "Import audio or allow device access to add music."}
+      </Text>
+      {search.trim() ? (
+        <LibrarySheetOption label="Clear search" onPress={() => setSearch("")} />
+      ) : (
+        <AudioFileImportButton label="Import audio" variant="primary" />
+      )}
+    </View>
+  );
 
   return (
-    <View style={{ flex: 1 }}>
-      <Text style={{ color: "#ffffff" }}>SCREEN RENDER PROBE</Text>
+    <View className="flex-1" style={{ paddingTop: insets.top }}>
       <FlatList
         style={{ flex: 1 }}
-        data={[]}
-        renderItem={() => null}
-        ListHeaderComponent={() => (
-          <Text style={{ color: "#ffffff" }}>LIST HEADER PROBE</Text>
-        )}
-        ListEmptyComponent={() => (
-          <Text style={{ color: "#ffffff" }}>LIST EMPTY PROBE</Text>
-        )}
+        data={filteredTracks}
+        keyExtractor={keyExtractor}
+        renderItem={renderTrack}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        ListFooterComponent={isLoadingMoreDeviceTracks ? <ActivityIndicator color={theme.accent} /> : undefined}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 }}
+        contentInsetAdjustmentBehavior="never"
+        keyboardShouldPersistTaps="handled"
+        refreshControl={refreshControl}
+        initialNumToRender={8}
+        maxToRenderPerBatch={6}
+        windowSize={7}
+        onEndReached={() => {
+          if (section !== "imported" && hasMoreDeviceTracks) onLoadMoreDeviceTracks();
+        }}
+        onEndReachedThreshold={0.45}
       />
+      <LibrarySheet title="Browse library" visible={sheet === "sections"} onClose={closeSheet}>
+        {SECTIONS.map((item) => (
+          <LibrarySheetOption key={item.id} label={item.label} selected={section === item.id}
+            onPress={() => { setSection(item.id); closeSheet(); }} />
+        ))}
+      </LibrarySheet>
+      <LibrarySheet title="Library display" visible={sheet === "filters"} onClose={closeSheet}>
+        <LibrarySheetOption label="Title, A–Z" selected={ascending} onPress={() => { setAscending(true); closeSheet(); }} />
+        <LibrarySheetOption label="Title, Z–A" selected={!ascending} onPress={() => { setAscending(false); closeSheet(); }} />
+      </LibrarySheet>
+      <LibrarySheet title="Library actions" visible={sheet === "actions"} onClose={closeSheet}>
+        <AudioFileImportButton label="Import audio files" variant="primary" />
+        <LibraryPermissionCard permission={permission} isChecking={isPermissionLoading}
+          isBusy={isRequestingPermission || isOpeningSettings} errorMessage={permissionErrorMessage}
+          onRequestAccess={onRequestAccess} onRetry={onRetryPermission} onOpenSettings={onOpenSettings} />
+        <LibrarySheetOption label="Refresh library" onPress={() => { closeSheet(); onRefresh(); }} />
+      </LibrarySheet>
     </View>
   );
 }

@@ -1,4 +1,5 @@
 import { RefreshControl } from "react-native";
+import { createElement } from "react";
 import { useAppColorScheme } from "@/theme/use-app-color-scheme";
 import palette from "@/theme/palette.json";
 
@@ -9,7 +10,9 @@ type PullToRefreshControlProps = {
   progressViewOffset?: number;
 };
 
-export function PullToRefreshControl({
+// ScrollView injects its content into the refresh element on Android.
+// Pass the native RefreshControl element directly so that content is retained.
+export function usePullToRefreshControl({
   refreshing,
   onRefresh,
   enabled,
@@ -19,14 +22,12 @@ export function PullToRefreshControl({
   const accent =
     colorScheme === "dark" ? palette.dark.accent : palette.light.accent;
 
-  return (
-    <RefreshControl
-      refreshing={refreshing}
-      onRefresh={onRefresh}
-      enabled={enabled}
-      progressViewOffset={progressViewOffset}
-      tintColor={accent}
-      colors={[accent]}
-    />
-  );
+  return createElement(RefreshControl, {
+    refreshing,
+    onRefresh,
+    enabled,
+    progressViewOffset,
+    tintColor: accent,
+    colors: [accent],
+  });
 }

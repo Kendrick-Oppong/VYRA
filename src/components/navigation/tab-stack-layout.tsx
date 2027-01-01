@@ -6,10 +6,12 @@ import { useAppColorScheme } from "@/theme/use-app-color-scheme";
 
 interface TabStackLayoutProps {
   title?: string;
+  hideIndexHeader?: boolean;
 }
 
 export function TabStackLayout({
   title = "VYRA",
+  hideIndexHeader = false,
 }: Readonly<TabStackLayoutProps>) {
   const colorScheme = useAppColorScheme();
   const theme = colorScheme === "dark" ? palette.dark : palette.light;
@@ -44,7 +46,7 @@ export function TabStackLayout({
         },
       }}
     >
-      <Stack.Screen name="index" options={{ title }} />
+      <Stack.Screen name="index" options={{ title, headerShown: !hideIndexHeader }} />
     </Stack>
   );
 }

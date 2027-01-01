@@ -2,6 +2,7 @@ import * as MediaLibrary from "expo-media-library";
 import * as LegacyMediaLibrary from "expo-media-library/legacy";
 import { LIBRARY_PAGE_SIZE } from "../constants";
 import type { AudioLibraryPermission, DeviceAudioPage } from "../types";
+import { formatDeviceTrackMetadata } from "../utils/device-track-metadata";
 
 export function getAudioLibraryPermission(): Promise<AudioLibraryPermission> {
   return LegacyMediaLibrary.getPermissionsAsync(false, ["audio"]);
@@ -9,16 +10,6 @@ export function getAudioLibraryPermission(): Promise<AudioLibraryPermission> {
 
 export function requestAudioLibraryPermission(): Promise<AudioLibraryPermission> {
   return LegacyMediaLibrary.requestPermissionsAsync(false, ["audio"]);
-}
-
-function formatDuration(duration: number | null) {
-  if (duration === null || !Number.isFinite(duration)) return "On this device";
-
-  const minutes = Math.floor(duration / 60);
-  const seconds = Math.floor(duration % 60)
-    .toString()
-    .padStart(2, "0");
-  return `${minutes}:${seconds}`;
 }
 
 export async function getDeviceAudioPage(offset: number): Promise<DeviceAudioPage> {
@@ -32,8 +23,7 @@ export async function getDeviceAudioPage(offset: number): Promise<DeviceAudioPag
   return {
     tracks: assets.map((asset) => ({
       id: asset.id,
-      title: asset.filename ?? "Untitled audio",
-      subtitle: formatDuration(asset.duration),
+      ...formatDeviceTrackMetadata(asset.filename, asset.duration),
     })),
     nextOffset:
       assets.length === LIBRARY_PAGE_SIZE

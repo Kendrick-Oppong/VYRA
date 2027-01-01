@@ -1,9 +1,11 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { memo } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { useShallow } from "zustand/react/shallow";
 import { usePlaybackActions } from "@/features/player/playback-provider";
 import { usePlaybackStore } from "@/features/player/playback-store";
 import type { LibraryTrack } from "../types";
+import { LibraryArtwork } from "./library-artwork";
 import palette from "@/theme/palette.json";
 import { useAppColorScheme } from "@/theme/use-app-color-scheme";
 
@@ -15,19 +17,16 @@ function AudioFileRowComponent({ track }: AudioFileRowProps) {
   const colorScheme = useAppColorScheme();
   const theme = colorScheme === "dark" ? palette.dark : palette.light;
   const { playTrack, togglePlayback } = usePlaybackActions();
-  const isCurrentTrack = usePlaybackStore(
-    (state) => state.currentTrack?.id === track.id,
-  );
-  const isPlaying = usePlaybackStore(
-    (state) => state.currentTrack?.id === track.id && state.isPlaying,
-  );
-  const isLoading = usePlaybackStore(
-    (state) =>
-      state.requestedTrackId === track.id ||
-      (state.currentTrack?.id === track.id && state.isBuffering),
-  );
-  const errorMessage = usePlaybackStore((state) =>
-    state.errorTrackId === track.id ? state.errorMessage : null,
+  const { isCurrentTrack, isPlaying, isLoading, errorMessage } = usePlaybackStore(
+    useShallow((state) => {
+      const isCurrentTrack = state.currentTrack?.id === track.id;
+      return {
+        isCurrentTrack,
+        isPlaying: isCurrentTrack && state.isPlaying,
+        isLoading: state.requestedTrackId === track.id || (isCurrentTrack && state.isBuffering),
+        errorMessage: state.errorTrackId === track.id ? state.errorMessage : null,
+      };
+    }),
   );
 
   const handlePress = () => {
@@ -40,7 +39,7 @@ function AudioFileRowComponent({ track }: AudioFileRowProps) {
   };
 
   return (
-    <View className="gap-2">
+    <View className="gap-1">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${isPlaying ? "Pause" : "Play"} ${track.title}`}
@@ -49,21 +48,14 @@ function AudioFileRowComponent({ track }: AudioFileRowProps) {
           busy: isLoading,
         }}
         disabled={isLoading}
-        className="min-h-[72px] flex-row items-center gap-3 border-b border-border px-1 py-3 active:opacity-75 disabled:opacity-60 dark:border-border-dark"
+        className={`min-h-[68px] flex-row items-center gap-3 rounded-2xl px-2 py-2 active:opacity-75 disabled:opacity-60 ${isCurrentTrack ? "bg-accent/10 dark:bg-accent-dark/10" : ""}`}
         onPress={handlePress}
       >
-        <View className="h-12 w-12 items-center justify-center rounded-xl bg-elevated dark:bg-elevated-dark">
-          <Ionicons
-            name={track.source === "imported" ? "download-outline" : "musical-notes"}
-            size={20}
-            className="text-accent dark:text-accent-dark"
-          />
-        </View>
+        <LibraryArtwork />
         <View className="min-w-0 flex-1 gap-0.5">
           <Text
-            selectable
             numberOfLines={1}
-            className="font-display text-sm font-bold text-ink dark:text-ink-dark"
+            className={`font-display text-base font-semibold ${isCurrentTrack ? "text-accent dark:text-accent-dark" : "text-ink dark:text-ink-dark"}`}
           >
             {track.title}
           </Text>
@@ -74,14 +66,14 @@ function AudioFileRowComponent({ track }: AudioFileRowProps) {
             {track.subtitle}
           </Text>
         </View>
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-accent/10 dark:bg-accent-dark/10">
+        <View className="h-10 w-10 items-center justify-center rounded-full">
           {isLoading ? (
             <ActivityIndicator size="small" color={theme.accent} />
           ) : (
             <Ionicons
               name={isPlaying ? "pause" : "play"}
               size={19}
-              className="text-accent dark:text-accent-dark"
+              color={isCurrentTrack ? theme.accent : theme.muted}
             />
           )}
         </View>

@@ -1,8 +1,15 @@
 {
+  "artworkFallbacks": [
+    { "top": "#171524", "bottom": "#55447D", "wave": "#AA8BE6" },
+    { "top": "#211A1C", "bottom": "#6A3934", "wave": "#E5954A" },
+    { "top": "#121C29", "bottom": "#294D70", "wave": "#63A5D8" },
+    { "top": "#132421", "bottom": "#285549", "wave": "#70C2A1" }
+  ],
   "light": {
     "canvas": "#F4F3F0",
     "surface": "#FFFFFF",
     "glassSurface": "rgba(244, 243, 240, 0.92)",
+    "scrim": "rgba(17, 17, 20, 0.42)",
     "elevated": "#EAE8E3",
     "text": "#111114",
     "secondary": "#4D4D57",
@@ -16,6 +23,7 @@
     "canvas": "#08080B",
     "surface": "#111116",
     "glassSurface": "rgba(12, 12, 17, 0.92)",
+    "scrim": "rgba(0, 0, 0, 0.55)",
     "elevated": "#191920",
     "text": "#F6F5F2",
     "secondary": "#A6A5AE",

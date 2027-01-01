@@ -25,19 +25,27 @@ import { OnboardingImportPanel } from "./components/onboarding-import-panel";
 
 const EMPTY_DEVICE_TRACKS: DeviceAudioTrack[] = [];
 const EMPTY_IMPORTED_FILES: ImportedAudioFile[] = [];
+const deviceTrackCache = new WeakMap<DeviceAudioTrack, LibraryTrack>();
+const importedTrackCache = new WeakMap<ImportedAudioFile, LibraryTrack>();
 
 function toDeviceLibraryTrack(track: DeviceAudioTrack): LibraryTrack {
-  return {
+  const cached = deviceTrackCache.get(track);
+  if (cached) return cached;
+  const result: LibraryTrack = {
     id: `library:device:${track.id}`,
     title: track.title,
     subtitle: track.subtitle,
     source: "device",
     resolveUri: () => resolveDeviceAudioUri(track.id),
   };
+  deviceTrackCache.set(track, result);
+  return result;
 }
 
 function toImportedLibraryTrack(file: ImportedAudioFile): LibraryTrack {
-  return {
+  const cached = importedTrackCache.get(file);
+  if (cached) return cached;
+  const result: LibraryTrack = {
     ...createPlayableTrack({
       id: `library:imported:${file.id}`,
       title: file.name,
@@ -46,6 +54,8 @@ function toImportedLibraryTrack(file: ImportedAudioFile): LibraryTrack {
     }),
     source: "imported",
   };
+  importedTrackCache.set(file, result);
+  return result;
 }
 
 export default function LibraryAccessPanel(props: LibraryAccessPanelProps) {
@@ -74,6 +84,10 @@ function AndroidLibraryPanel() {
   } = deviceQuery;
   const requestPermission = useRequestAudioLibraryPermission();
   const openSettings = useOpenAppSettings();
+  const requestAccess = requestPermission.mutate;
+  const openAppSettings = openSettings.mutate;
+  const refetchPermission = permissionQuery.refetch;
+  const refetchImported = importedQuery.refetch;
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
@@ -101,7 +115,7 @@ function AndroidLibraryPanel() {
       [
         ...deviceTracks.map(toDeviceLibraryTrack),
         ...importedFiles.map(toImportedLibraryTrack),
-      ].sort((left, right) => left.title.localeCompare(right.title)),
+      ],
     [deviceTracks, importedFiles],
   );
 
@@ -112,7 +126,7 @@ function AndroidLibraryPanel() {
   }, [queryClient]);
   const onLoadMoreDeviceTracks = useCallback(() => {
     if (hasNextPage && !isFetchingDeviceTracks) {
-      void fetchNextPage();
+      void fetchNextPage({ cancelRefetch: false });
     }
   }, [fetchNextPage, hasNextPage, isFetchingDeviceTracks]);
   const permissionError =
@@ -120,6 +134,11 @@ function AndroidLibraryPanel() {
     requestPermission.error ??
     openSettings.error ??
     null;
+  const onRequestAccess = useCallback(() => requestAccess(), [requestAccess]);
+  const onOpenSettings = useCallback(() => openAppSettings(), [openAppSettings]);
+  const onRetryPermission = useCallback(() => void refetchPermission(), [refetchPermission]);
+  const onRetryImportedFiles = useCallback(() => void refetchImported(), [refetchImported]);
+  const onRetryDeviceTracks = useCallback(() => void refetchDeviceTracks(), [refetchDeviceTracks]);
 
   return (
     <AndroidLibraryScreen
@@ -132,9 +151,9 @@ function AndroidLibraryPanel() {
       }
       isRequestingPermission={requestPermission.isPending}
       isOpeningSettings={openSettings.isPending}
-      onRequestAccess={() => requestPermission.mutate()}
-      onRetryPermission={() => void permissionQuery.refetch()}
-      onOpenSettings={() => openSettings.mutate()}
+      onRequestAccess={onRequestAccess}
+      onRetryPermission={onRetryPermission}
+      onOpenSettings={onOpenSettings}
       isInitialLoading={
         importedQuery.isLoading ||
         permissionQuery.isLoading ||
@@ -155,8 +174,8 @@ function AndroidLibraryPanel() {
           ? getAudioLibraryErrorMessage(deviceTracksError)
           : null
       }
-      onRetryImportedFiles={() => void importedQuery.refetch()}
-      onRetryDeviceTracks={() => void refetchDeviceTracks()}
+      onRetryImportedFiles={onRetryImportedFiles}
+      onRetryDeviceTracks={onRetryDeviceTracks}
       hasMoreDeviceTracks={permission?.granted === true && hasNextPage}
       isLoadingMoreDeviceTracks={isFetchingNextPage}
       onRefresh={onRefresh}

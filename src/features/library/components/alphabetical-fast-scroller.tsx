@@ -77,7 +77,9 @@ function AlphabeticalTick({
         ],
       };
     },
-    [accent, available, index, muted, selectedIndex],
+    process.env.EXPO_OS === "web"
+      ? [accent, available, index, muted, selectedIndex]
+      : undefined,
   );
 
   return (
@@ -110,7 +112,7 @@ function AlphabeticalPreviewLetter({
         transform: [{ scale: withTiming(active ? 1 : 0.88, { duration: 75 }) }],
       };
     },
-    [index, selectedIndex],
+    process.env.EXPO_OS === "web" ? [index, selectedIndex] : undefined,
   );
 
   return (

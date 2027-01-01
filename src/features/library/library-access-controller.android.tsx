@@ -58,6 +58,25 @@ function LibraryDataPanel() {
   const refetchImported = importedQuery.refetch;
 
   useEffect(() => {
+    if (
+      permission?.granted !== true ||
+      deviceTracksError ||
+      !hasNextPage ||
+      isFetchingDeviceTracks
+    ) {
+      return;
+    }
+
+    void fetchNextPage({ cancelRefetch: false });
+  }, [
+    deviceTracksError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingDeviceTracks,
+    permission?.granted,
+  ]);
+
+  useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
         void queryClient.invalidateQueries({
@@ -91,11 +110,6 @@ function LibraryDataPanel() {
       queryKey: libraryQueryKeys.all,
     });
   }, [queryClient]);
-  const onLoadMoreDeviceTracks = useCallback(() => {
-    if (hasNextPage && !isFetchingDeviceTracks) {
-      void fetchNextPage({ cancelRefetch: false });
-    }
-  }, [fetchNextPage, hasNextPage, isFetchingDeviceTracks]);
   const permissionError =
     permissionQuery.error ??
     requestPermission.error ??
@@ -152,9 +166,10 @@ function LibraryDataPanel() {
             ? getAudioLibraryErrorMessage(deviceTracksError)
             : null,
         onRetryDeviceTracks,
-        hasMoreDeviceTracks: permission?.granted === true && hasNextPage,
+        isIndexingDeviceTracks:
+          permission?.granted === true &&
+          (isLoadingDeviceTracks || isFetchingDeviceTracks || hasNextPage),
         isLoadingMoreDeviceTracks: isFetchingNextPage,
-        onLoadMoreDeviceTracks,
       }}
     />
   );

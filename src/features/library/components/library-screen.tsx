@@ -54,8 +54,27 @@ export function LibraryScreen({
     refreshing: isRefreshing,
     onRefresh,
   });
+  const permission = deviceLibrary?.permission;
+  const deviceSearchIncomplete =
+    section !== "imported" &&
+    !!deviceLibrary &&
+    (!permission?.granted ||
+      deviceLibrary.isIndexingDeviceTracks ||
+      !!deviceLibrary.deviceTracksErrorMessage);
+  const importedSearchIncomplete =
+    section !== "device" && !!importedFilesErrorMessage;
+  const isSearchWaitingForLibrary =
+    search.trim().length > 0 &&
+    (deviceSearchIncomplete || importedSearchIncomplete);
+  const searchWaitingMessage =
+    deviceLibrary && section !== "imported" && !permission?.granted
+      ? "Allow device access to search all songs."
+      : deviceLibrary?.deviceTracksErrorMessage || importedFilesErrorMessage
+        ? "Retry the library scan to search all songs."
+        : "Searching all songs…";
 
   const filteredTracks = useMemo(() => {
+    if (isSearchWaitingForLibrary) return [];
     const query = deferredSearch.trim().toLocaleLowerCase();
     return tracks
       .filter((track) => section === "all" || track.source === section)
@@ -71,7 +90,7 @@ export function LibraryScreen({
           ? left.title.localeCompare(right.title)
           : right.title.localeCompare(left.title),
       );
-  }, [tracks, section, deferredSearch, ascending]);
+  }, [tracks, section, deferredSearch, ascending, isSearchWaitingForLibrary]);
   const {
     selectedTrack,
     closeTrackMenu,
@@ -82,7 +101,6 @@ export function LibraryScreen({
   } = useLibraryList(filteredTracks);
 
   const sectionLabel = LIBRARY_SECTIONS.find((item) => item.id === section)?.label;
-  const permission = deviceLibrary?.permission;
   const isPermissionLoading = deviceLibrary?.isPermissionLoading ?? false;
   const isRequestingPermission = deviceLibrary?.isRequestingPermission ?? false;
   const isOpeningSettings = deviceLibrary?.isOpeningSettings ?? false;
@@ -110,17 +128,22 @@ export function LibraryScreen({
 
   const deviceTracksErrorMessage =
     deviceLibrary?.deviceTracksErrorMessage ?? null;
+  const summary = (() => {
+    if (deviceLibrary && isPermissionLoading) return "Checking library access…";
+    if (deviceLibrary && !permission?.granted) {
+      return "Allow device access to find all songs";
+    }
+    if (deviceTracksErrorMessage) return "Library scan paused";
+    if (deviceLibrary?.isIndexingDeviceTracks) {
+      return "Scanning your full library…";
+    }
+    return `${tracks.length} ${tracks.length === 1 ? "track" : "tracks"} · ${importedFileCount} imported`;
+  })();
   const header = (
     <View>
       <LibraryScreenHeader
         title="Library"
-        summary={
-          tracks.length +
-          (tracks.length === 1 ? " track" : " tracks") +
-          " · " +
-          importedFileCount +
-          " imported"
-        }
+        summary={summary}
         section={deviceLibrary ? sectionLabel : undefined}
         search={search}
         onSearchChange={setSearch}
@@ -170,8 +193,15 @@ export function LibraryScreen({
     </View>
   );
 
-  const empty = isInitialLoading ? (
-    <AudioFileRowSkeletons theme={theme} count={8} />
+  const empty = isInitialLoading || isSearchWaitingForLibrary ? (
+    <View>
+      <AudioFileRowSkeletons theme={theme} count={8} />
+      {isSearchWaitingForLibrary ? (
+        <Text className="pt-3 text-center font-sans text-sm text-secondary dark:text-secondary-dark">
+          {searchWaitingMessage}
+        </Text>
+      ) : null}
+    </View>
   ) : (
     <View className="items-center gap-3 rounded-2xl border border-border bg-surface px-5 py-8 dark:border-border-dark dark:bg-surface-dark">
       <Ionicons name="musical-notes-outline" size={26} color={theme.accent} />
@@ -225,16 +255,6 @@ export function LibraryScreen({
         maxToRenderPerBatch={12}
         updateCellsBatchingPeriod={30}
         windowSize={15}
-        onEndReached={() => {
-          if (
-            deviceLibrary &&
-            section !== "imported" &&
-            deviceLibrary.hasMoreDeviceTracks
-          ) {
-            deviceLibrary.onLoadMoreDeviceTracks();
-          }
-        }}
-        onEndReachedThreshold={0.45}
       />
       <LibrarySheet
         title="Browse library"

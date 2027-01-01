@@ -1,4 +1,4 @@
-export const LIBRARY_PAGE_SIZE = 50;
+export const LIBRARY_PAGE_SIZE = 200;
 
 export const LIBRARY_SECTIONS = [
   { id: "all", label: "Songs" },

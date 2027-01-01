@@ -14,9 +14,8 @@ export type DeviceLibraryScreenData = {
   onOpenSettings: () => void;
   deviceTracksErrorMessage: string | null;
   onRetryDeviceTracks: () => void;
-  hasMoreDeviceTracks: boolean;
+  isIndexingDeviceTracks: boolean;
   isLoadingMoreDeviceTracks: boolean;
-  onLoadMoreDeviceTracks: () => void;
 };
 
 export type LibraryScreenProps = {

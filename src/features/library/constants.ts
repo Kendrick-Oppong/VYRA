@@ -1,5 +1,11 @@
 export const LIBRARY_PAGE_SIZE = 50;
 
+export const LIBRARY_SECTIONS = [
+  { id: "all", label: "Songs" },
+  { id: "device", label: "On device" },
+  { id: "imported", label: "Imported" },
+] as const;
+
 export const LIBRARY_ERROR_MESSAGES = {
   permission: "Audio library access failed. Try again.",
   import:

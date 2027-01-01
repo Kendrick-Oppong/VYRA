@@ -17,6 +17,7 @@ export type DeviceAudioTrack = {
   id: string;
   title: string;
   subtitle: string;
+  format?: string;
 };
 
 export type DeviceAudioPage = {
@@ -30,6 +31,7 @@ export type AudioLibraryPermission = Awaited<
 
 export type LibraryTrack = PlayableTrack & {
   source: "device" | "imported";
+  format?: string;
 };
 
 export type LibraryAccessPanelProps = {

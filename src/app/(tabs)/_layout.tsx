@@ -8,6 +8,7 @@ import type { BottomTabBarProps } from "expo-router/build/layouts/Tabs";
 import { Pressable, Text, View } from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { selectHasCurrentTrack, useAppStore } from "@/store";
 
 function VyraTabBar({
   state,
@@ -109,6 +110,7 @@ function VyraTabBar({
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const hasTrack = useAppStore(selectHasCurrentTrack);
   const isDark = useAppColorScheme() === "dark";
   const theme = isDark ? palette.dark : palette.light;
 
@@ -128,7 +130,7 @@ export default function TabsLayout() {
         },
         sceneStyle: {
           backgroundColor: theme.canvas,
-          paddingBottom: 78 + insets.bottom,
+          paddingBottom: 78 + (hasTrack ? 66 : 0) + insets.bottom,
         },
       }}
     >

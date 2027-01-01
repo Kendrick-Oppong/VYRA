@@ -5,13 +5,15 @@ import {
 } from "expo-audio";
 import { createContext, use, useCallback, useEffect, useMemo, useRef } from "react";
 import type { PropsWithChildren } from "react";
+import { useAppStore } from "@/store";
 import { PLAYBACK_ERROR_MESSAGES } from "./constants";
-import { usePlaybackStore } from "./playback-store";
 import type { PlayableTrack } from "./playback-types";
 
 type PlaybackActions = {
-  playTrack: (track: PlayableTrack) => Promise<void>;
+  playTrack: (track: PlayableTrack, queue?: readonly PlayableTrack[]) => Promise<void>;
   togglePlayback: () => Promise<void>;
+  skipNext: () => Promise<void>;
+  seekTo: (seconds: number) => Promise<void>;
 };
 
 const PlaybackActionsContext = createContext<PlaybackActions | null>(null);
@@ -24,7 +26,7 @@ function PlaybackStatusBridge({
   const status = useAudioPlayerStatus(player);
 
   useEffect(() => {
-    usePlaybackStore.getState().setPlaybackStatus({
+    useAppStore.getState().setPlaybackStatus({
       isPlaying: status.playing,
       isBuffering: status.isBuffering,
       currentTime: status.currentTime,
@@ -39,12 +41,13 @@ function PlaybackStatusBridge({
 export function PlaybackProvider({ children }: PropsWithChildren) {
   const player = useAudioPlayer(null, { updateInterval: 500 });
   const requestId = useRef(0);
+  const queueRef = useRef<readonly PlayableTrack[]>([]);
 
   const playTrack = useCallback(
-    async (track: PlayableTrack) => {
+    async (track: PlayableTrack, queue?: readonly PlayableTrack[]) => {
       const nextRequestId = ++requestId.current;
       const { requestTrack, setCurrentTrack, completeTrackRequest, failTrackRequest } =
-        usePlaybackStore.getState();
+        useAppStore.getState();
       const { resolveUri, ...currentTrack } = track;
 
       requestTrack(track.id);
@@ -63,7 +66,9 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
 
         player.pause();
         player.replace({ uri });
-        setCurrentTrack(currentTrack);
+        queueRef.current = queue ?? [track];
+        const index = queueRef.current.findIndex((item) => item.id === track.id);
+        setCurrentTrack(currentTrack, index >= 0 && index < queueRef.current.length - 1);
         player.setActiveForLockScreen(
           true,
           { title: track.title },
@@ -90,7 +95,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
   );
 
   const togglePlayback = useCallback(async () => {
-    const state = usePlaybackStore.getState();
+    const state = useAppStore.getState();
     if (!state.currentTrack) return;
 
     if (state.requestedTrackId) {
@@ -111,7 +116,7 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
       player.play();
     } catch (error) {
       console.error("Audio playback control failed", error);
-      usePlaybackStore
+      useAppStore
         .getState()
         .setPlaybackError(
           state.currentTrack.id,
@@ -120,9 +125,27 @@ export function PlaybackProvider({ children }: PropsWithChildren) {
     }
   }, [player]);
 
+  const skipNext = useCallback(async () => {
+    const state = useAppStore.getState();
+    if (!state.currentTrack || state.requestedTrackId) return;
+    const index = queueRef.current.findIndex((track) => track.id === state.currentTrack?.id);
+    const next = index >= 0 ? queueRef.current[index + 1] : undefined;
+    if (next) await playTrack(next, queueRef.current);
+  }, [playTrack]);
+
+  const seekTo = useCallback(async (seconds: number) => {
+    const state = useAppStore.getState();
+    if (!state.currentTrack || !Number.isFinite(seconds) || player.duration <= 0) return;
+    try {
+      await player.seekTo(Math.max(0, Math.min(seconds, player.duration)));
+    } catch (error) {
+      console.error("Audio seek failed", error);
+    }
+  }, [player]);
+
   const actions = useMemo(
-    () => ({ playTrack, togglePlayback }),
-    [playTrack, togglePlayback],
+    () => ({ playTrack, togglePlayback, skipNext, seekTo }),
+    [playTrack, togglePlayback, skipNext, seekTo],
   );
 
   return (

@@ -1,9 +1,17 @@
 {
   "artworkFallbacks": [
-    { "top": "#171524", "bottom": "#55447D", "wave": "#AA8BE6" },
-    { "top": "#211A1C", "bottom": "#6A3934", "wave": "#E5954A" },
-    { "top": "#121C29", "bottom": "#294D70", "wave": "#63A5D8" },
-    { "top": "#132421", "bottom": "#285549", "wave": "#70C2A1" }
+    { "style": "flow", "top": "#171524", "bottom": "#55447D", "wave": "#AA8BE6" },
+    { "style": "sunset", "top": "#211A1C", "bottom": "#6A3934", "wave": "#E5954A" },
+    { "style": "mountain", "top": "#121C29", "bottom": "#294D70", "wave": "#63A5D8" },
+    { "style": "orbit", "top": "#132421", "bottom": "#285549", "wave": "#70C2A1" },
+    { "style": "equalizer", "top": "#28190F", "bottom": "#70482E", "wave": "#F0AD61" },
+    { "style": "dunes", "top": "#131827", "bottom": "#3D3A6A", "wave": "#9AA6FF" },
+    { "style": "prism", "top": "#1E1820", "bottom": "#613A58", "wave": "#D993B8" },
+    { "style": "ripple", "top": "#101B1D", "bottom": "#28535B", "wave": "#66C9CC" },
+    { "style": "crosscurrent", "top": "#221719", "bottom": "#6A313E", "wave": "#EE7B77" },
+    { "style": "ribbon", "top": "#1C2117", "bottom": "#4A5830", "wave": "#B9C773" },
+    { "style": "constellation", "top": "#1C1921", "bottom": "#55465C", "wave": "#BB9ACD" },
+    { "style": "eclipse", "top": "#16201F", "bottom": "#31584C", "wave": "#93D5AE" }
   ],
   "light": {
     "canvas": "#F4F3F0",
@@ -17,6 +25,8 @@
     "accent": "#C7762B",
     "accentSoft": "rgba(199, 118, 43, 0.13)",
     "accentContrast": "#FFFFFF",
+    "danger": "#B42343",
+    "dangerSoft": "#FCE8ED",
     "border": "#E2E0DB"
   },
   "dark": {
@@ -31,6 +41,8 @@
     "accent": "#E5954A",
     "accentSoft": "rgba(229, 149, 74, 0.16)",
     "accentContrast": "#08080B",
+    "danger": "#FF4569",
+    "dangerSoft": "#321C27",
     "border": "#26262E"
   }
 }

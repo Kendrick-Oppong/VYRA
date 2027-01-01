@@ -1,30 +1,14 @@
-import { create } from "zustand";
-import type { CurrentTrack } from "./playback-types";
+import type { StateCreator } from "zustand";
+import type { AppStore, PlaybackSlice } from "../types";
 
-type PlaybackStatus = {
-  isPlaying: boolean;
-  isBuffering: boolean;
-  currentTime: number;
-  duration: number;
-  errorMessage: string | null;
-};
-
-type PlaybackStore = PlaybackStatus & {
-  currentTrack: CurrentTrack | null;
-  requestedTrackId: string | null;
-  errorTrackId: string | null;
-  requestTrack: (trackId: string) => void;
-  setCurrentTrack: (track: CurrentTrack) => void;
-  completeTrackRequest: (trackId: string) => void;
-  failTrackRequest: (trackId: string, message: string) => void;
-  cancelTrackRequest: () => void;
-  setPlaybackStatus: (status: PlaybackStatus) => void;
-  setPlaybackError: (trackId: string, message: string) => void;
-  clearPlaybackError: () => void;
-};
-
-export const usePlaybackStore = create<PlaybackStore>((set) => ({
+export const createPlaybackSlice: StateCreator<
+  AppStore,
+  [],
+  [],
+  PlaybackSlice
+> = (set) => ({
   currentTrack: null,
+  hasNextTrack: false,
   requestedTrackId: null,
   errorTrackId: null,
   isPlaying: false,
@@ -34,9 +18,10 @@ export const usePlaybackStore = create<PlaybackStore>((set) => ({
   errorMessage: null,
   requestTrack: (requestedTrackId) =>
     set({ requestedTrackId, errorTrackId: null, errorMessage: null }),
-  setCurrentTrack: (currentTrack) =>
+  setCurrentTrack: (currentTrack, hasNextTrack) =>
     set({
       currentTrack,
+      hasNextTrack,
       isPlaying: false,
       isBuffering: true,
       currentTime: 0,
@@ -74,4 +59,4 @@ export const usePlaybackStore = create<PlaybackStore>((set) => ({
     set({ errorTrackId, errorMessage, isPlaying: false, isBuffering: false }),
   clearPlaybackError: () =>
     set({ errorTrackId: null, errorMessage: null }),
-}));
+});

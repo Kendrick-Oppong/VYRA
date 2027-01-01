@@ -1,3 +1,5 @@
+import { audioFileFormat } from "./track-labels";
+
 const AUDIO_EXTENSION = /\.(mp3|m4a|aac|flac|wav|ogg|opus|wma|aiff|alac)$/i;
 
 export function formatDeviceTrackMetadata(filename: string | null, durationMs: number | null) {
@@ -15,5 +17,6 @@ export function formatDeviceTrackMetadata(filename: string | null, durationMs: n
   return {
     title: title || "Untitled audio",
     subtitle: artist ? artist + " · " + duration : duration,
+    format: filename ? audioFileFormat(filename) : undefined,
   };
 }

@@ -1,3 +1,4 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { type ReactNode } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,11 +7,13 @@ import { useAppColorScheme } from "@/theme/use-app-color-scheme";
 
 export function LibrarySheet({
   title,
+  subtitle,
   visible,
   onClose,
   children,
 }: {
   title: string;
+  subtitle?: string;
   visible: boolean;
   onClose: () => void;
   children: ReactNode;
@@ -34,12 +37,18 @@ export function LibrarySheet({
           <View className="items-center">
             <View className="h-1 w-9 rounded-full bg-border dark:bg-border-dark" />
           </View>
-          <View className="flex-row items-center justify-between">
-            <Text className="font-display text-xl font-bold text-ink dark:text-ink-dark">{title}</Text>
-            <Pressable accessibilityRole="button" onPress={onClose} className="min-h-11 justify-center px-3">
-              <Text className="font-display text-sm font-semibold text-accent dark:text-accent-dark">Done</Text>
+          <View className="flex-row items-center justify-between gap-3">
+            <View className="min-w-0 flex-1 gap-0.5">
+              <Text numberOfLines={2} className="font-display text-xl font-bold text-ink dark:text-ink-dark">{title}</Text>
+              {subtitle ? <Text numberOfLines={2} className="font-sans text-sm text-secondary dark:text-secondary-dark">{subtitle}</Text> : null}
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close library menu" onPress={onClose} className="h-11 w-11 items-center justify-center rounded-full">
+              {subtitle ? <Ionicons name="close" size={24} color={theme.secondary} /> : (
+                <Text className="font-display text-sm font-semibold text-accent dark:text-accent-dark">Done</Text>
+              )}
             </Pressable>
           </View>
+          {subtitle ? <View className="border-b border-border dark:border-border-dark" /> : null}
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3 pb-2">
             {children}
           </ScrollView>
